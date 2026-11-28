@@ -42,10 +42,6 @@ export async function loadStore(storeId) {
   return data;
 }
 
-export function clearStore() {
-  cachedStore = null;
-}
-
 export function getCurrentStoreId() {
   return cachedStore?.id ?? null;
 }

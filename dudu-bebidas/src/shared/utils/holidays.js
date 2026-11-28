@@ -63,12 +63,6 @@ function generateHolidays(year) {
   return [...fixed, ...movable];
 }
 
-const now = new Date();
-export const HOLIDAYS = [
-  ...generateHolidays(now.getFullYear()),
-  ...generateHolidays(now.getFullYear() + 1),
-];
-
 // Calcula pelo ano da própria data — antes só conhecia o ano atual e o
 // próximo (datas de outros anos nunca eram feriado). Guarda cada ano já
 // calculado pra não refazer a conta a cada chamada.

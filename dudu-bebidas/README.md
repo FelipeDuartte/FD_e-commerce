@@ -1,16 +1,31 @@
-# React + Vite
+# Site + Admin
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Loja online (catálogo, carrinho, checkout, acompanhamento do pedido), painel
+admin da loja (`/admin`) e app do entregador (`/entregador`). React 19 + Vite,
+dados no Supabase. Deploy na Vercel a cada push na `main`.
 
-Currently, two official plugins are available:
+## Rodar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+npm run dev        # usa .env.development (ambiente de teste)
+```
 
-## React Compiler
+## Testes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm test           # Vitest: site, admin, PDV e edge functions
+npm run lint
+npm run test:db    # pgTAP no Supabase local (Docker) — ver db-tests/README.md
+```
 
-## Expanding the ESLint configuration
+## Pastas
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Pasta | O que é |
+|---|---|
+| `src/` | Site, admin e entregador |
+| `src/brands/` | Marca de cada loja (cores, logo, textos) |
+| `pdv-desktop/` | PDV (app Tauri instalável) |
+| `supabase/functions/` | Edge functions |
+| `supabase/migrations/` | Migrations (fora do Git) |
+| `db-tests/` | Testes do banco |

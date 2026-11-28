@@ -44,16 +44,3 @@ export const STATUS_ICON = {
 export function daysUntilDue(dueDate) {
   return Math.round((parseDate(dueDate) - todayLocal()) / 86400000);
 }
-
-export function weekLabel(days) {
-  if (days < 0) return "Atrasado";
-  const weeks = Math.floor(days / 7);
-  if (weeks === 0) return "Esta semana";
-  if (weeks === 1) return "Semana que vem";
-  return `${weeks} sem. à frente`;
-}
-
-export function monthLabel(dueDate) {
-  const d = parseDate(dueDate);
-  return `${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-}

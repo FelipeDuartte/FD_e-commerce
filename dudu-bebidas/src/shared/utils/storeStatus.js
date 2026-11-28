@@ -38,11 +38,6 @@ export function isSunday(date = new Date()) {
   return date.getDay() === 0;
 }
 
-export function isBeforeNoon(date = new Date()) {
-  // Permite compra até 12:00 (meio-dia). Aqui consideramos hora < 12.
-  return date.getHours() < 12;
-}
-
 // ── Versão estática (backward-compatible) ─────────────────────────────────────
 // Mantém o comportamento original: fecha segunda, domingo e feriados.
 // Usada como fallback se o banco de dados não estiver disponível.
@@ -51,14 +46,4 @@ export function getStoreStatus(date = new Date()) {
   if (isHoliday(date)) return STORE_STATUS.holiday;
   if (isSunday(date)) return STORE_STATUS.sunday;
   return STORE_STATUS.open;
-}
-
-// Retorna se é permitido efetuar compra no momento atual
-export function isPurchaseAllowed(date = new Date()) {
-  return getStoreStatus(date).open;
-}
-
-export function isStoreOpen(date = new Date()) {
-  // Compatível com usos existentes no projeto
-  return isPurchaseAllowed(date);
 }

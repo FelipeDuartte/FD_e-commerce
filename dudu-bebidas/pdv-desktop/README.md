@@ -1,7 +1,20 @@
-# Tauri + React
+# PDV
 
-This template should help get you started developing with Tauri and React in Vite.
+App de balcão instalável (Tauri + React): venda, caixa, histórico, clientes
+(fiado), produtos, estoque, contas a pagar e relatórios. Um app só para todas
+as lojas — a loja vem do login do operador.
 
-## Recommended IDE Setup
+## Rodar
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+```bash
+npm install
+npm run tauri dev
+```
+
+## Nova versão
+
+Suba a versão em `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` e
+`src-tauri/Cargo.lock` e rode o workflow **Build PDV Desktop** no GitHub.
+O app instalado na loja se atualiza sozinho.
+
+Os testes do PDV rodam junto com os do site (`npm test` na pasta de cima).

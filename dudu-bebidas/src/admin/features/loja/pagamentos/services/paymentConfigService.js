@@ -24,7 +24,7 @@ export async function getInfinitePayConfig() {
 
 /**
  * Salva a InfiniteTag (sem o $) e, só se digitada, a chave da API.
- * `disable: true` apaga as duas — o site volta pro Pix manual.
+ * `disable: true` apaga as duas — o site para de oferecer pagamento online.
  */
 export async function updateInfinitePayConfig({ handle, apiKey, disable = false }) {
   const payload = disable

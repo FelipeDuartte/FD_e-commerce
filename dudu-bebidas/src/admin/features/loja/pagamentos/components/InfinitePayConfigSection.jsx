@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { getInfinitePayConfig, updateInfinitePayConfig } from "../services/paymentConfigService";
 
 // Pagamento online pela InfinitePay: com a InfiniteTag e a chave da API
-// salvas, o checkout troca o Pix manual por "Pix ou cartão online"
-// (confirmação automática). Sem elas, o site segue com o Pix manual.
+// salvas, o checkout mostra "Pix ou cartão em até 12x" (confirmação
+// automática). Sem elas, só as formas de pagar na entrega/retirada.
 export default function InfinitePayConfigSection() {
   const [handle, setHandle] = useState("");
   const [apiKey, setApiKey] = useState("");
