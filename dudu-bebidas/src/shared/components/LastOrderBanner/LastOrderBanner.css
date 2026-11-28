@@ -18,12 +18,69 @@
 
   color: #fff;
   font-family: Arial, sans-serif;
-  cursor: pointer;
   animation: lob-slide-up 0.3s ease-out;
 }
 
 .lob-banner:hover {
   border-color: var(--brand);
+}
+
+.lob-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lob-mini {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 999;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f1f1f;
+  border: 1px solid #333;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  font-size: 22px;
+  cursor: pointer;
+  animation: lob-pop 0.2s ease-out;
+}
+
+.lob-mini:hover {
+  border-color: var(--brand);
+}
+
+.lob-mini-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 2px solid #1f1f1f;
+}
+
+@keyframes lob-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .lob-icon {
@@ -57,8 +114,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
+  padding: 0;
+  background: none;
+  border: none;
   color: #888;
-  font-size: 12px;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .lob-close:hover {
@@ -80,6 +141,12 @@
 @media (max-width: 480px) {
   .lob-text {
     white-space: normal;
+  }
+  .lob-main {
+    flex: 1;
+  }
+  .lob-mini {
+    bottom: 12px;
   }
   .lob-banner {
     left: 16px;
