@@ -95,6 +95,11 @@ export function useSale(
     setDeliveryAddressRaw((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Endereço escolhido na busca de clientes — substitui o formulário todo.
+  const fillDeliveryAddress = (address) => {
+    setDeliveryAddressRaw({ ...EMPTY_DELIVERY_ADDRESS, ...address });
+  };
+
   // Total da venda já com a taxa da maquininha embutida quando for crédito
   // (parcelado ou não) — é esse valor que vai pro servidor e pro recibo.
   const saleTotal = useMemo(
@@ -240,7 +245,7 @@ export function useSale(
     splitMode, toggleSplitMode, splitPayments, updateSplitLine, addSplitLine,
     removeSplitLine, splitTotal, splitRemaining, splitValid,
     fiadoCustomer, setFiadoCustomer, missingFiadoCustomer,
-    isDelivery, setIsDelivery, deliveryAddress, setDeliveryAddressField, missingDeliveryAddress,
+    isDelivery, setIsDelivery, deliveryAddress, setDeliveryAddressField, fillDeliveryAddress, missingDeliveryAddress,
     handleFinalizeSale, handleCancelSale, confirmCancelSale, dismissCancelSale,
   };
 }

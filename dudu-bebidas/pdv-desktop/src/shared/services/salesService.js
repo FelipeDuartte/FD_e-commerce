@@ -151,22 +151,21 @@ async function callSaleRpc(name, params, fallbackMessage) {
   return data;
 }
 
-// Exclui um item de uma venda paga do caixa aberto — estoque volta e o
-// total é recalculado no banco (ver migration 0046). Último item cancela a venda.
-export function removeBalcaoSaleItem(orderId, orderItemId) {
+// Edita a venda inteira do caixa aberto (itens, entrega e pagamento) numa
+// transação só — estoque e total acertados no banco (migration 0060).
+// items: lista final (ver buildEditItems); address: null não mexe, {}
+// retirada, objeto = entrega; payments: null não mexe, [{ method }] uma
+// forma, [{ method, amount }, ...] dividido; installments só pra crédito.
+export function editSale({ orderId, items, address, payments, installments }) {
   return callSaleRpc(
-    "remove_balcao_sale_item",
-    { p_order_id: orderId, p_order_item_id: orderItemId },
-    "Não foi possível excluir o item.",
-  );
-}
-
-// payments: [{ method }] pra uma forma só, ou [{ method, amount }, ...] (2+)
-// pra pagamento dividido. installments só vale pra crédito.
-export function changeSalePayment({ orderId, payments, installments }) {
-  return callSaleRpc(
-    "change_sale_payment",
-    { p_order_id: orderId, p_payments: payments, p_installments: installments ?? null },
-    "Não foi possível alterar a forma de pagamento.",
+    "edit_balcao_sale",
+    {
+      p_order_id: orderId,
+      p_items: items,
+      p_address: address ?? null,
+      p_payments: payments ?? null,
+      p_installments: installments ?? null,
+    },
+    "Não foi possível salvar a venda.",
   );
 }

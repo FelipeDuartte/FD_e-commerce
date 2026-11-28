@@ -2,6 +2,7 @@ import { formatBRL } from "../../../shared/utils/format";
 import { PAYMENT_METHODS, SPLIT_PAYMENT_METHODS } from "../../../shared/constants";
 import { DEFAULT_INSTALLMENT_FEE_RATE, MAX_INSTALLMENTS_PDV, applyCreditCardFee } from "../utils/creditFee";
 import FiadoCustomerPicker from "./FiadoCustomerPicker";
+import SavedAddressPicker from "./SavedAddressPicker";
 
 const INSTALLMENT_OPTIONS = Array.from({ length: MAX_INSTALLMENTS_PDV }, (_, i) => i + 1);
 
@@ -30,7 +31,7 @@ export default function CartPanel({
   splitMode, toggleSplitMode, splitPayments, updateSplitLine, addSplitLine,
   removeSplitLine, splitRemaining, splitValid,
   fiadoCustomer, setFiadoCustomer, missingFiadoCustomer, fiadoCustomers, fiadoCustomersLoading, createFiadoCustomer,
-  isDelivery, setIsDelivery, deliveryAddress, setDeliveryAddressField, missingDeliveryAddress,
+  isDelivery, setIsDelivery, deliveryAddress, setDeliveryAddressField, fillDeliveryAddress, missingDeliveryAddress,
 }) {
   return (
     <div className="pdv-cart">
@@ -83,6 +84,7 @@ export default function CartPanel({
 
       {isDelivery && (
         <div className="pdv-delivery-fields">
+          {fillDeliveryAddress && <SavedAddressPicker onSelect={fillDeliveryAddress} />}
           <div className="adm-form-field">
             <label>Nome</label>
             <input

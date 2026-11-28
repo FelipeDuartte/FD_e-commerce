@@ -65,11 +65,11 @@ export function SalesSummary({ summary }) {
 
 // canCancel(sale) decide quem mostra o botão de cancelar — caixa já fechado
 // nunca mostra (o banco recusa cancelar venda de caixa fechado).
-// canEdit(sale): mostra 🗑️ por item e ✏️ na forma de pagamento — só venda
+// canEdit(sale): mostra ✏️ (editar itens, entrega e pagamento) — só venda
 // paga do caixa aberto (fiado é mexido na aba Clientes).
 export function SalesRows({
   sales, canCancel, cancellingId, onCancelSale, onPrint,
-  canEdit = () => false, onRemoveItem, onEditPayment,
+  canEdit = () => false, onEditSale,
 }) {
   return (
     <div className="pdv-sales-list">
@@ -89,23 +89,9 @@ export function SalesRows({
               </span>
             </div>
             <div className="pdv-sale-items-list">
-              {editable && sale.orderItems?.length
-                ? sale.orderItems.map((item) => (
-                    <div key={item.id} className="pdv-sale-item-line">
-                      <span>{item.quantity > 1 ? `${item.name} x${item.quantity}` : item.name}</span>
-                      <button
-                        type="button"
-                        className="pdv-sale-item-remove-btn"
-                        title="Excluir esse item da venda"
-                        onClick={() => onRemoveItem(sale, item)}
-                      >
-                        ❌
-                      </button>
-                    </div>
-                  ))
-                : sale.items?.length
-                  ? sale.items.map((line, i) => <div key={i}>{line}</div>)
-                  : `${sale.itemCount} item(ns)`}
+              {sale.items?.length
+                ? sale.items.map((line, i) => <div key={i}>{line}</div>)
+                : `${sale.itemCount} item(ns)`}
               {sale.deliveryAddress && (
                 <div className="pdv-sale-delivery-address">
                   🚚 {sale.deliveryAddress.name ? `${sale.deliveryAddress.name} — ` : ""}
@@ -118,16 +104,6 @@ export function SalesRows({
             </div>
             <span className="pdv-sale-payment">
               {formatSalePaymentLabel(sale)}
-              {editable && (
-                <button
-                  type="button"
-                  className="pdv-sale-payment-edit-btn"
-                  title="Editar forma de pagamento"
-                  onClick={() => onEditPayment(sale)}
-                >
-                  ✏️
-                </button>
-              )}
             </span>
             <strong>{formatBRL(sale.total)}</strong>
             <div className="pdv-sale-actions">
@@ -139,6 +115,17 @@ export function SalesRows({
               >
                 🖨️
               </button>
+              {editable && onEditSale && (
+                <button
+                  type="button"
+                  className="pdv-print-btn"
+                  title="Editar venda"
+                  aria-label={`Editar venda #${sale.orderNumber}`}
+                  onClick={() => onEditSale(sale)}
+                >
+                  ✏️
+                </button>
+              )}
               {sale.cancelled ? (
                 <span className="pdv-sale-cancelled-label">Cancelada</span>
               ) : cancellable ? (

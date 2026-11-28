@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { SalesSummary, SalesRows, summarize } from "./SalesParts";
 import {
-  listRecentSales, listCancelledSales, listFullHistorySales, removeBalcaoSaleItem, changeSalePayment,
+  listRecentSales, listCancelledSales, listFullHistorySales, editSale,
 } from "../../../shared/services/salesService";
 import SaleReceipt from "./SaleReceipt";
 import PastCashSessions from "./PastCashSessions";
-import RemoveHistoryItemModal from "./RemoveHistoryItemModal";
-import EditSalePaymentModal from "./EditSalePaymentModal";
+import EditSaleModal from "./EditSaleModal";
 
 const FILTERS = [
   { key: "atual", label: "Caixa atual", hint: "Vendas da sessão de caixa aberta agora" },
@@ -18,10 +17,9 @@ const FILTERS = [
 
 export default function HistorySalesList({
   currentSessionId, sessionSales, sessionFiadoPayments = [], cancelError, cancellingId, onCancelSale,
-  installmentFeeRate, onSaleChanged,
+  installmentFeeRate, onSaleChanged, products = [],
 }) {
-  const [itemToRemove, setItemToRemove] = useState(null);
-  const [saleToEditPayment, setSaleToEditPayment] = useState(null);
+  const [saleToEdit, setSaleToEdit] = useState(null);
   const [notice, setNotice] = useState("");
 
   const showNotice = (message) => {
@@ -29,20 +27,12 @@ export default function HistorySalesList({
     setTimeout(() => setNotice(""), 4000);
   };
 
-  const handleRemoveItem = async () => {
-    const { sale, item } = itemToRemove;
-    const result = await removeBalcaoSaleItem(sale.orderId, item.id);
-    setItemToRemove(null);
+  const handleEditSale = async ({ items, address, payments, installments }) => {
+    const sale = saleToEdit;
+    await editSale({ orderId: sale.orderId, items, address, payments, installments });
+    setSaleToEdit(null);
     onSaleChanged?.();
-    showNotice(result.order_cancelled ? `Venda #${sale.orderNumber} cancelada (era o único item).` : `Item excluído da venda #${sale.orderNumber}.`);
-  };
-
-  const handleEditPayment = async ({ payments, installments }) => {
-    const sale = saleToEditPayment;
-    await changeSalePayment({ orderId: sale.orderId, payments, installments });
-    setSaleToEditPayment(null);
-    onSaleChanged?.();
-    showNotice(`Forma de pagamento da venda #${sale.orderNumber} alterada.`);
+    showNotice(`Venda #${sale.orderNumber} alterada.`);
   };
 
   const [filter, setFilter] = useState("atual");
@@ -125,8 +115,7 @@ export default function HistorySalesList({
               onCancelSale={onCancelSale}
               onPrint={handlePrint}
               canEdit={(sale) => sale.cashSessionId === currentSessionId}
-              onRemoveItem={(sale, item) => setItemToRemove({ sale, item })}
-              onEditPayment={setSaleToEditPayment}
+              onEditSale={setSaleToEdit}
             />
           )}
         </>
@@ -134,23 +123,16 @@ export default function HistorySalesList({
 
       <SaleReceipt sale={printingSale} />
 
-      {itemToRemove && (
-        <RemoveHistoryItemModal
-          sale={itemToRemove.sale}
-          item={itemToRemove.item}
-          onConfirm={handleRemoveItem}
-          onDismiss={() => setItemToRemove(null)}
+      {saleToEdit && (
+        <EditSaleModal
+          sale={saleToEdit}
+          products={products}
+          installmentFeeRate={installmentFeeRate}
+          onConfirm={handleEditSale}
+          onDismiss={() => setSaleToEdit(null)}
         />
       )}
 
-      {saleToEditPayment && (
-        <EditSalePaymentModal
-          sale={saleToEditPayment}
-          installmentFeeRate={installmentFeeRate}
-          onConfirm={handleEditPayment}
-          onDismiss={() => setSaleToEditPayment(null)}
-        />
-      )}
     </div>
   );
 }

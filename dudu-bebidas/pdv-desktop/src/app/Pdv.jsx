@@ -267,6 +267,7 @@ export default function Pdv({ theme, onToggleTheme }) {
                 setIsDelivery={sale.setIsDelivery}
                 deliveryAddress={sale.deliveryAddress}
                 setDeliveryAddressField={sale.setDeliveryAddressField}
+                fillDeliveryAddress={sale.fillDeliveryAddress}
                 missingDeliveryAddress={sale.missingDeliveryAddress}
               />
             </div>
@@ -276,6 +277,7 @@ export default function Pdv({ theme, onToggleTheme }) {
             <HistorySalesList
               currentSessionId={cashSession.session.id}
               installmentFeeRate={installmentFeeRate}
+              products={catalog.products}
               onSaleChanged={() => { sale.reloadSessionSales(); reloadProducts(); }}
               cancelError={sale.cancelError}
               sessionSales={sale.sessionSales}
