@@ -419,7 +419,7 @@ button:disabled {
 
 .adm-order-main {
   display: grid;
-  grid-template-columns: 140px 1fr auto auto auto 24px;
+  grid-template-columns: 140px 1fr auto auto;
   align-items: center;
   gap: 16px;
   padding: 18px 20px;
@@ -514,21 +514,35 @@ button:disabled {
 }
 /* Cliente já apertou "já paguei" — diferente de "aguardando pagamento"
    (que é neutro/cinza), isso pede uma checagem do admin. */
-.adm-order-claimed {
-  font-size: 11px;
-  font-weight: 700;
-  color: #4ade80;
-}
+
 .adm-order-date {
   font-size: 11px;
   color: var(--c-text-dim);
   white-space: nowrap;
 }
 
+.adm-order-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .adm-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
   font-size: 16px;
+  line-height: 1;
   color: var(--c-text-dim);
-  transition: transform var(--t);
+  transition: transform var(--t), color var(--t), background var(--t);
+}
+.adm-order-main:hover .adm-chevron {
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
 }
 .adm-chevron.open {
   transform: rotate(180deg);
@@ -797,11 +811,6 @@ button:disabled {
   }
 }
 
-.adm-modal-product {
-  max-width: 540px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
 .adm-modal-icon {
   font-size: 48px;
   margin-bottom: 16px;
@@ -839,8 +848,7 @@ button:disabled {
 
 /* Botões do modal — base compartilhada */
 .adm-modal-btn-back,
-.adm-modal-btn-reject,
-.adm-modal-btn-save {
+.adm-modal-btn-reject {
   flex: 1;
   padding: 14px;
   border-radius: var(--r-md);
@@ -868,18 +876,6 @@ button:disabled {
   background: var(--c-red-dark);
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
-}
-
-.adm-modal-btn-save {
-  background: var(--c-accent);
-  color: #000;
-}
-.adm-modal-btn-save:hover:not(:disabled) {
-  opacity: 0.85;
-}
-.adm-modal-btn-save:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* ─── CARREGAR MAIS ───────────────────────────────────────────────── */
@@ -968,15 +964,7 @@ button:disabled {
   opacity: 0.85;
 }
 
-.adm-product-filters {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.adm-product-search,
-.adm-product-cat-filter {
+.adm-product-search {
   background: color-mix(in srgb, var(--c-text) 7%, transparent);
   border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
   border-radius: var(--r-sm);
@@ -987,9 +975,6 @@ button:disabled {
 .adm-product-search {
   flex: 1;
   min-width: 200px;
-}
-.adm-product-cat-filter {
-  cursor: pointer;
 }
 
 .adm-courier-map-wrap {
@@ -1036,11 +1021,6 @@ button:disabled {
   opacity: 0.45;
 }
 
-.adm-td-id {
-  font-family: monospace;
-  font-size: 12px;
-  color: var(--c-text-muted);
-}
 .adm-td-name {
   font-weight: 500;
   color: var(--c-text);
@@ -1059,25 +1039,6 @@ button:disabled {
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 999px;
-}
-
-.adm-stock-badge {
-  font-weight: 700;
-  font-size: 13px;
-  padding: 3px 10px;
-  border-radius: 999px;
-}
-.adm-stock-badge.ok {
-  background: rgba(80, 200, 120, 0.15);
-  color: var(--c-green);
-}
-.adm-stock-badge.low {
-  background: rgba(255, 140, 0, 0.15);
-  color: var(--c-orange);
-}
-.adm-stock-badge.zero {
-  background: rgba(220, 53, 69, 0.15);
-  color: var(--c-red-dark);
 }
 
 .adm-status-pill {
@@ -1127,9 +1088,6 @@ button:disabled {
 }
 
 /* ─── FORM DO PRODUTO ─────────────────────────────────────────────── */
-.adm-product-form {
-  width: 100%;
-}
 
 .adm-form-row {
   display: grid;
@@ -1177,68 +1135,13 @@ button:disabled {
   cursor: pointer;
 }
 
-/* ─── PROMOÇÃO NO MODAL ───────────────────────────────────────────── */
-.adm-promo-fields {
-  margin-top: 4px;
-  padding: 14px;
-  background: rgba(var(--brand-rgb), 0.06);
-  border: 1px solid rgba(var(--brand-rgb), 0.2);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.adm-promo-hint {
-  font-size: 12px;
-  color: #aaa;
-  line-height: 1.5;
-}
-.adm-promo-hint strong {
-  color: var(--c-accent);
-}
-
-.adm-promo-preview {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: var(--r-sm);
-}
-
-.adm-preview-label {
-  font-size: 11px;
-  color: var(--c-text-muted);
-  margin-right: 4px;
-}
-.adm-preview-old {
-  font-size: 13px;
-  color: var(--c-text-muted);
-  text-decoration: line-through;
-}
-.adm-preview-new {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--c-accent);
-}
-.adm-preview-badge {
-  background: rgba(var(--brand-rgb), 0.15);
-  color: var(--c-accent);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
-}
-
 /* ══════════════════════════════════════════ RESPONSIVO ══════════════════════════════════════════ */
 @media (max-width: 1024px) {
   .adm-order-date {
     display: none;
   }
   .adm-order-main {
-    grid-template-columns: 130px 1fr auto auto 24px;
+    grid-template-columns: 130px 1fr auto auto;
   }
 }
 
@@ -1276,7 +1179,7 @@ button:disabled {
 
   .adm-order-main {
     grid-template-columns: 1fr auto;
-    grid-template-areas: "status payment" "info info" "date chevron";
+    grid-template-areas: "status payment" "info info" "right right";
     gap: 8px 12px;
     align-items: start;
   }
@@ -1290,16 +1193,14 @@ button:disabled {
     grid-area: payment;
     align-items: flex-end;
   }
-  .adm-order-date {
-    grid-area: date;
-    display: block;
-    font-size: 10px;
-    align-self: center;
+  .adm-order-right {
+    grid-area: right;
   }
-  .adm-chevron {
-    grid-area: chevron;
-    justify-self: end;
-    align-self: center;
+  .adm-order-date {
+    display: block;
+    order: -1;
+    margin-right: auto;
+    font-size: 10px;
   }
   .adm-order-actions {
     display: none;
@@ -1345,14 +1246,14 @@ button:disabled {
   }
 }
 
-
 /* ─── Notinha do pedido (impressão) ──────────────────────────
    Invisível na tela — vira a única coisa visível quando window.print()
    dispara (ver handlePrint em OrdersTab). Mesmo layout da notinha do PDV
    (pdv-desktop/src/shared/styles/Pdv.css), pra bobina térmica de 80mm —
    pra 58mm, troque as duas larguras (@page e .adm-print-receipt). */
 .adm-btn-print {
-  padding: 4px 8px;
+  flex-shrink: 0;
+  padding: 6px 8px;
   border-radius: 8px;
   border: 1px solid #2a2a2a;
   background: transparent;

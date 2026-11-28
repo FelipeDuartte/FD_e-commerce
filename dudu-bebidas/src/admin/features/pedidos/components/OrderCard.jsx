@@ -88,46 +88,47 @@ export default function OrderCard({
         </div>
 
 
+        <div className="adm-order-right">
+          {isPending && (
+            <div
+              className="adm-order-actions"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                className="adm-btn-accept"
+                onClick={onAccept}
+                disabled={isUpdating}
+                title={pickup ? "Confirmar retirada" : "Aceitar pedido"}
+              >
+                {isUpdating ? "..." : `✓ ${pickup ? "Confirmar" : "Aceitar"}`}
+              </button>
+              <button
+                className="adm-btn-reject"
+                onClick={onReject}
+                disabled={isUpdating}
+              >
+                ✕ Rejeitar
+              </button>
+            </div>
+          )}
 
-        {isPending && (
-          <div
-            className="adm-order-actions"
-            onClick={(e) => e.stopPropagation()}
+          <button
+            className="adm-btn-print"
+            onClick={(e) => { e.stopPropagation(); onPrint?.(); }}
+            title="Imprimir notinha"
+            aria-label="Imprimir notinha"
           >
-            <button
-              className="adm-btn-accept"
-              onClick={onAccept}
-              disabled={isUpdating}
-              title={pickup ? "Confirmar retirada" : "Aceitar pedido"}
-            >
-              {isUpdating ? "..." : `✓ ${pickup ? "Confirmar" : "Aceitar"}`}
-            </button>
-            <button
-              className="adm-btn-reject"
-              onClick={onReject}
-              disabled={isUpdating}
-            >
-              ✕ Rejeitar
-            </button>
-          </div>
-        )}
+            🖨️
+          </button>
 
-        <button
-          className="adm-btn-print"
-          onClick={(e) => { e.stopPropagation(); onPrint?.(); }}
-          title="Imprimir notinha"
-          aria-label="Imprimir notinha"
-        >
-          🖨️
-        </button>
-
-        <span className="adm-order-date">{formatDate(order.created_at)}</span>
-        <span
-          className={`adm-chevron ${isExpanded ? "open" : ""}`}
-          aria-hidden="true"
-        >
-          ▾
-        </span>
+          <span className="adm-order-date">{formatDate(order.created_at)}</span>
+          <span
+            className={`adm-chevron ${isExpanded ? "open" : ""}`}
+            aria-hidden="true"
+          >
+            ▾
+          </span>
+        </div>
       </div>
 
       {isExpanded && (
