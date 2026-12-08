@@ -62,6 +62,18 @@
   font-family: var(--font-body);
   color: var(--c-text);
   padding-bottom: 80px;
+  /* Controles nativos (lista do <select>, rolagem, calendário) no tema do
+     admin. No Windows sem isso a lista do <select> abre com fundo claro e
+     o texto claro do tema escuro some. Só no admin — o site não muda. */
+  color-scheme: dark;
+}
+:root[data-theme="light"] .adm-root {
+  color-scheme: light;
+}
+.adm-root select option,
+.adm-root select optgroup {
+  background-color: var(--c-surface);
+  color: var(--c-text);
 }
 
 .adm-wrap {

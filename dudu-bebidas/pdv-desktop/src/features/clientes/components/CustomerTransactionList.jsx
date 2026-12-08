@@ -22,7 +22,7 @@ function formatDateTime(iso) {
 export default function CustomerTransactionList({
   ordersLoading, filteredTransactions, txFilter, setTxFilter,
   paidDebitIds, cancellingId, onCancelSale, onReturnItem, cancelError,
-  onEditPayment, onDeletePayment,
+  onEditPayment, onDeletePayment, onPrint,
 }) {
   return (
     <div>
@@ -115,6 +115,17 @@ export default function CustomerTransactionList({
                   </span>
                   <div className="pdv-clientes-tx-card-head-right">
                     <strong>{formatBRL(t.total)}</strong>
+                    {onPrint && !t.cancelled && (
+                      <button
+                        type="button"
+                        className="pdv-print-btn"
+                        title="Imprimir notinha"
+                        aria-label={`Imprimir pedido${t.orderNumber ? ` #${t.orderNumber}` : ""}`}
+                        onClick={() => onPrint(t, paid)}
+                      >
+                        🖨️
+                      </button>
+                    )}
                     {t.fullyReturned ? (
                       <span className="pdv-sale-returned-label">Devolvido</span>
                     ) : t.cancelled ? (

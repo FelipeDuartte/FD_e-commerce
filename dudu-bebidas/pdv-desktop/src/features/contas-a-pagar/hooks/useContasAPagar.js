@@ -11,6 +11,7 @@ import {
 } from "../services/accountsPayableService";
 import { getBillStatus } from "../billStatus";
 import { useAccountsPayableRealtime } from "./useAccountsPayableRealtime";
+import { normalizeBillCategory } from "../billCategories";
 
 export const EMPTY_BILL = {
   description: "",
@@ -94,7 +95,9 @@ export function useContasAPagar() {
       supplier: bill.supplier ?? "",
       document_type: bill.document_type ?? "",
       document_number: bill.document_number ?? "",
-      category: bill.category ?? "",
+      // Texto antigo que é uma das 4 categorias escrita de outro jeito já
+      // abre selecionado na lista.
+      category: bill.category ? normalizeBillCategory(bill.category) : "",
       amount: bill.amount,
       due_date: bill.due_date,
       notes: bill.notes ?? "",

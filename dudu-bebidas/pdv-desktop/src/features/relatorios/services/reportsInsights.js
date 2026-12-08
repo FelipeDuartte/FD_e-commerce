@@ -3,6 +3,7 @@
 // devolvem números prontos pra tela.
 
 import { netRevenue, periodCutoff } from "./reportsAggregate";
+import { normalizeBillCategory } from "../../contas-a-pagar/billCategories";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const round2 = (v) => Math.round(v * 100) / 100;
@@ -47,16 +48,17 @@ export function buildCostResolver(products, stockEntries) {
     return product?.cost_price != null ? Number(product.cost_price) : null;
   };
 
+  // Fardo: custo da unidade base × pack_units primeiro — compra de fardo é
+  // lançada na base (stockTarget), então o custo próprio do fardo só existe
+  // em registro antigo e ficaria parado no tempo.
   return (productId, at) => {
     const t = Date.parse(at);
-    const own = ownCost(productId, t);
-    if (own != null) return own;
     const product = byId.get(productId);
     if (product?.pack_of_product_id && product.pack_units) {
       const base = ownCost(product.pack_of_product_id, t);
       if (base != null) return base * product.pack_units;
     }
-    return null;
+    return ownCost(productId, t);
   };
 }
 
@@ -171,7 +173,7 @@ export function aggregateCashResult(revenueRows, bills, stockEntries, period) {
 
   const billsByCategory = new Map();
   for (const b of paidBills) {
-    const key = b.category?.trim() || "Sem categoria";
+    const key = normalizeBillCategory(b.category) ?? "Sem categoria";
     billsByCategory.set(key, (billsByCategory.get(key) ?? 0) + Number(b.amount_paid ?? b.amount ?? 0));
   }
 

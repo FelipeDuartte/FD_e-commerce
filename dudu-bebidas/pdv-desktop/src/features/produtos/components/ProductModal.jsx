@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { calcDiscount } from "../utils/productConstants";
 import ProductImageField from "./ProductImageField";
 import { catalogFilenameToName, isSameNameIgnoringCase } from "../utils/productNameMatch";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 function Switch({ name, checked, onChange, title, description }) {
   return (
@@ -198,12 +199,9 @@ export default function ProductModal({
               <div className="pm-grid">
                 <div className="adm-form-field">
                   <label htmlFor="pm-price">Preço de venda (R$)</label>
-                  <input
+                  <MoneyInput
                     id="pm-price"
                     name={salePriceField}
-                    type="number"
-                    step="0.01"
-                    min="0"
                     value={modalForm[salePriceField] ?? ""}
                     onChange={handleModalChange}
                     required
@@ -311,15 +309,11 @@ export default function ProductModal({
                     <>
                       <div className="adm-form-field">
                         <label htmlFor="pm-site-promo">Preço promocional no site (R$)</label>
-                        <input
+                        <MoneyInput
                           id="pm-site-promo"
                           name="price"
-                          type="number"
-                          step="0.01"
-                          min="0"
                           value={modalForm.price}
                           onChange={handleModalChange}
-                          placeholder="ex: 7.50"
                           required
                         />
                       </div>
@@ -340,15 +334,11 @@ export default function ProductModal({
                     <>
                       <div className="adm-form-field">
                         <label htmlFor="pm-pdv-promo">Preço promocional no PDV (R$)</label>
-                        <input
+                        <MoneyInput
                           id="pm-pdv-promo"
                           name="pdv_promo_price"
-                          type="number"
-                          step="0.01"
-                          min="0"
                           value={modalForm.pdv_promo_price ?? ""}
                           onChange={handleModalChange}
-                          placeholder="ex: 7.50"
                           required
                         />
                       </div>

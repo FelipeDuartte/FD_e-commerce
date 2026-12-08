@@ -1,3 +1,5 @@
+import MoneyInput from "../../../shared/components/MoneyInput";
+
 export default function OpenSessionForm({ sessionError, openingAmountInput, setOpeningAmountInput, openingSession, onOpen }) {
   return (
     <div className="pdv-open-session-screen">
@@ -9,13 +11,9 @@ export default function OpenSessionForm({ sessionError, openingAmountInput, setO
 
         <div className="adm-form-field">
           <label>Valor inicial em caixa (R$)</label>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
+          <MoneyInput
             value={openingAmountInput}
             onChange={(e) => setOpeningAmountInput(e.target.value)}
-            placeholder="0,00"
             autoFocus
           />
         </div>

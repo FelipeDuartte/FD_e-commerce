@@ -18,6 +18,7 @@ import CustomerTransactionList from "./CustomerTransactionList";
 import PayDebtModal from "./PayDebtModal";
 import NewFiadoOrderModal from "./NewFiadoOrderModal";
 import DeleteCustomerModal from "./DeleteCustomerModal";
+import SaleReceipt from "../../historico/components/SaleReceipt";
 
 export default function ClientesView({
   customers, customersLoading, customersError, payDebt, createCustomer,
@@ -41,6 +42,13 @@ export default function ClientesView({
   const [itemToReturn, setItemToReturn] = useState(null);
   const [productReturnOpen, setProductReturnOpen] = useState(false);
   const [creditToRedeem, setCreditToRedeem] = useState(null);
+  const [printing, setPrinting] = useState(null);
+
+  // Mesmo jeito do Histórico: monta a notinha escondida e chama a impressão.
+  const handlePrint = (order, paid) => {
+    setPrinting({ order, customerName: selected?.name ?? null, paid });
+    setTimeout(() => window.print(), 60);
+  };
   const [creditNotice, setCreditNotice] = useState("");
 
   const [togglingActive, setTogglingActive] = useState(false);
@@ -248,10 +256,17 @@ export default function ClientesView({
                 setDeletePaymentError("");
                 setPaymentToDelete(payment);
               }}
+              onPrint={handlePrint}
             />
           </>
         )}
       </div>
+
+      <SaleReceipt
+        sale={printing?.order}
+        customerName={printing?.customerName}
+        statusNote={printing ? (printing.paid ? "✅ PAGO" : "💰 EM ABERTO") : null}
+      />
 
       {payModalOpen && selected && (
         <PayDebtModal customer={selected} onConfirm={handlePay} onDismiss={() => setPayModalOpen(false)} />

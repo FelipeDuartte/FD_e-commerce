@@ -210,7 +210,7 @@ export async function listCustomerCharges(customerId) {
 export async function listFiadoOrders(customerId) {
   const { data, error } = await supabase
     .from("orders")
-    .select("id, order_number, total, status, created_at, cash_session_id, order_items(id, product_id, name, quantity, price, returned_quantity, deducted_quantity)")
+    .select("id, order_number, total, discount_amount, card_fee_amount, address, status, created_at, cash_session_id, order_items(id, product_id, name, quantity, price, returned_quantity, deducted_quantity)")
     .eq("pdv_customer_id", customerId)
     .eq("payment_method", "fiado")
     .order("created_at", { ascending: false });
@@ -224,6 +224,11 @@ export async function listFiadoOrders(customerId) {
       orderId: o.id,
       orderNumber: o.order_number,
       total: o.total,
+      // Usados na notinha impressa (ver SaleReceipt).
+      discountAmount: Number(o.discount_amount ?? 0),
+      cardFeeAmount: Number(o.card_fee_amount ?? 0),
+      paymentMethod: "fiado",
+      deliveryAddress: o.address?.street ? o.address : null,
       cancelled: o.status === "cancelled",
       createdAt: o.created_at,
       cashSessionId: o.cash_session_id,

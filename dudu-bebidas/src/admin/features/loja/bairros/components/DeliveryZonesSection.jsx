@@ -9,6 +9,7 @@ import {
 } from "../services/deliveryZoneService";
 import { getStoreConfig, updateStoreConfig } from "../../services/storeConfigService";
 import { EMPTY_ZONE } from "../constants";
+import MoneyInput from "../../../../shared/components/MoneyInput";
 
 function FreeShippingThresholdSection() {
   const [value, setValue] = useState("");
@@ -69,13 +70,10 @@ function FreeShippingThresholdSection() {
       <div className="adm-form-row" style={{ flexWrap: "wrap" }}>
         <div className="adm-form-field">
           <label>Valor mínimo (R$)</label>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
+          <MoneyInput
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Ex: 50.00 (vazio = desativado)"
+            placeholder="Vazio = desativado"
           />
         </div>
       </div>
@@ -197,7 +195,7 @@ export default function DeliveryZonesSection() {
             </div>
             <div className="adm-form-field">
               <label>Taxa (R$)</label>
-              <input name="frete" type="number" min="0" step="0.01" value={form.frete} onChange={onFormChange} placeholder="0.00" />
+              <MoneyInput name="frete" value={form.frete} onChange={onFormChange} />
             </div>
           </div>
           <div className="adm-form-checks">
@@ -237,7 +235,7 @@ export default function DeliveryZonesSection() {
                   </td>
                   <td>
                     {editId === zone.id
-                      ? <input className="adm-store-inline-input adm-store-inline-frete" name="frete" type="number" min="0" step="0.01" value={editForm.frete} onChange={onEditChange} />
+                      ? <MoneyInput className="adm-store-inline-input adm-store-inline-frete" name="frete" value={editForm.frete} onChange={onEditChange} />
                       : <span className={`adm-store-frete-badge ${zone.frete === 0 ? "gratis" : ""}`}>{zone.frete === 0 ? "GRÁTIS" : formatBRL(zone.frete)}</span>}
                   </td>
                   <td>

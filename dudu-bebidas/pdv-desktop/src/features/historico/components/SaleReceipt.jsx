@@ -22,8 +22,9 @@ function ReceiptItem({ item }) {
 
 // Só existe pra virar a única coisa visível na tela quando window.print()
 // dispara (ver handlePrint em HistorySalesList) — notinha simples pro
-// entregador levar junto do pedido.
-export default function SaleReceipt({ sale }) {
+// entregador levar junto do pedido. customerName e statusNote: usados pelo
+// pedido em aberto da aba Clientes (nome do cliente e se já está pago).
+export default function SaleReceipt({ sale, customerName, statusNote }) {
   if (!sale) return null;
 
   const showInstallments = sale.paymentMethod === "credit_card" && sale.installments > 1;
@@ -48,6 +49,7 @@ export default function SaleReceipt({ sale }) {
         {store.phone && <div>{store.phone}</div>}
         {sale.orderNumber != null && <div>Pedido #{sale.orderNumber}</div>}
         <div>{new Date(sale.createdAt).toLocaleString("pt-BR")}</div>
+        {customerName && <div>Cliente: {customerName}</div>}
       </div>
 
       {sale.deliveryAddress && (
@@ -114,6 +116,7 @@ export default function SaleReceipt({ sale }) {
         </div>
       )}
       {showInstallments && <div>Parcelado em {sale.installments}x</div>}
+      {statusNote && <div className="pdv-receipt-status">{statusNote}</div>}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   estimateEditedTotal,
   linesFromSale,
 } from "../utils/editSale";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 const EMPTY_ADDRESS = { name: "", street: "", number: "", complement: "", district: "", phone: "" };
 const MAX_SEARCH_RESULTS = 8;
@@ -335,10 +336,7 @@ export default function EditSaleModal({ sale, products = [], installmentFeeRate,
                       </option>
                     ))}
                   </select>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
+                  <MoneyInput
                     className="pdv-split-amount"
                     placeholder="Valor (R$)"
                     value={line.amount}

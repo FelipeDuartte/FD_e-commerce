@@ -3,6 +3,7 @@ import { PAYMENT_METHODS, SPLIT_PAYMENT_METHODS } from "../../../shared/constant
 import { DEFAULT_INSTALLMENT_FEE_RATE, MAX_INSTALLMENTS_PDV, applyCreditCardFee } from "../utils/creditFee";
 import FiadoCustomerPicker from "./FiadoCustomerPicker";
 import SavedAddressPicker from "./SavedAddressPicker";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 const INSTALLMENT_OPTIONS = Array.from({ length: MAX_INSTALLMENTS_PDV }, (_, i) => i + 1);
 
@@ -159,10 +160,7 @@ export default function CartPanel({
 
           {paymentMethod === "cash" && (
             <div className="pdv-change-row">
-              <input
-                type="number"
-                min="0"
-                step="0.01"
+              <MoneyInput
                 className="pdv-change-input"
                 placeholder="Valor recebido (R$)"
                 value={receivedAmountInput}
@@ -225,10 +223,7 @@ export default function CartPanel({
                   <option key={m.value} value={m.value}>{m.icon} {m.label}</option>
                 ))}
               </select>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
+              <MoneyInput
                 className="pdv-split-amount"
                 placeholder="Valor (R$)"
                 value={line.amount}
@@ -276,15 +271,24 @@ export default function CartPanel({
             %
           </button>
         </div>
-        <input
-          type="number"
-          min="0"
-          step="0.01"
-          className="pdv-discount-input"
-          placeholder="Desconto"
-          value={discountInput}
-          onChange={(e) => setDiscountInput(e.target.value)}
-        />
+        {discountMode === "amount" ? (
+          <MoneyInput
+            className="pdv-discount-input"
+            placeholder="Desconto"
+            value={discountInput}
+            onChange={(e) => setDiscountInput(e.target.value)}
+          />
+        ) : (
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            className="pdv-discount-input"
+            placeholder="Desconto (%)"
+            value={discountInput}
+            onChange={(e) => setDiscountInput(e.target.value)}
+          />
+        )}
       </div>
 
       <div className="pdv-cart-summary">

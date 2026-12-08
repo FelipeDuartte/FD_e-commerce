@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatBRL } from "../../../shared/utils/format";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 // Pede quantidade + valor TOTAL pago (não custo por unidade direto) —
 // é assim que a nota fiscal chega na mão do dono, o sistema calcula o
@@ -22,6 +23,7 @@ export default function RegisterPurchaseModal({ product, onConfirmPurchase, onCo
 
   const qtyNum = Number(quantity);
   const totalNum = Number(totalPaid);
+  const unitLabel = product.pack_of_product_id && Number(product.pack_units) > 0 ? "fardo" : "unidade";
   const unitCostPreview = qtyNum > 0 && totalNum > 0 ? totalNum / qtyNum : null;
   const bonusValuePreview = qtyNum > 0 && product.price > 0 ? qtyNum * product.price : null;
 
@@ -80,7 +82,7 @@ export default function RegisterPurchaseModal({ product, onConfirmPurchase, onCo
                   <strong>{result.previousCost ? formatBRL(result.previousCost) : "— (primeira compra)"}</strong>
                 </div>
                 <div>
-                  <span>Novo custo (por unidade)</span>
+                  <span>Novo custo (por {unitLabel})</span>
                   <strong>{formatBRL(result.newCost)}</strong>
                 </div>
                 {variation !== null && (
@@ -134,10 +136,7 @@ export default function RegisterPurchaseModal({ product, onConfirmPurchase, onCo
                 </div>
                 <div className="adm-form-field">
                   <label>Valor total pago (R$)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
+                  <MoneyInput
                     value={totalPaid}
                     onChange={(e) => setTotalPaid(e.target.value)}
                     required
@@ -147,7 +146,7 @@ export default function RegisterPurchaseModal({ product, onConfirmPurchase, onCo
             )}
 
             {!isBonus && unitCostPreview !== null && (
-              <p className="pdv-bill-hint">Custo por unidade: {formatBRL(unitCostPreview)}</p>
+              <p className="pdv-bill-hint">Custo por {unitLabel}: {formatBRL(unitCostPreview)}</p>
             )}
             {isBonus && (
               <p className="pdv-bill-hint">

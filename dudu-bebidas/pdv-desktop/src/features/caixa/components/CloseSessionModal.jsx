@@ -1,5 +1,6 @@
 import { formatBRL } from "../../../shared/utils/format";
 import { PAYMENT_METHODS } from "../../../shared/constants";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 function methodLabel(method) {
   const known = PAYMENT_METHODS.find((m) => m.value === method);
@@ -53,13 +54,9 @@ export default function CloseSessionModal({
             {closeError && <div className="adm-modal-error">⚠️ {closeError}</div>}
             <div className="adm-form-field">
               <label>Valor contado (R$)</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
+              <MoneyInput
                 value={declaredAmountInput}
                 onChange={(e) => setDeclaredAmountInput(e.target.value)}
-                placeholder="0,00"
                 autoFocus
               />
             </div>

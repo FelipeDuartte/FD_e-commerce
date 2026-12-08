@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatBRL } from "../../../shared/utils/format";
 import { remainingAmount } from "../billStatus";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -39,10 +40,7 @@ export default function MarkPaidModal({ bill, saving, error, onConfirm, onDismis
           </div>
           <div className="adm-form-field">
             <label>Valor pago (R$)</label>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
+            <MoneyInput
               value={amountPaidInput}
               onChange={(e) => setAmountPaidInput(e.target.value)}
             />

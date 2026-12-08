@@ -4,6 +4,7 @@ import BillModal from "./BillModal";
 import MarkPaidModal from "./MarkPaidModal";
 import DeleteBillModal from "./DeleteBillModal";
 import ActionsMenu from "../../../shared/components/ActionsMenu";
+import { normalizeBillCategory } from "../billCategories";
 
 const STATUS_FILTERS = [
   { value: "todas", label: "Todas" },
@@ -206,7 +207,7 @@ export default function ContasAPagarView({ contasAPagar }) {
                     </td>
                     <td className="adm-td-name">{bill.description}</td>
                     <td>{bill.supplier || "—"}</td>
-                    <td>{bill.category ? <span className="adm-cat-badge">{bill.category}</span> : "—"}</td>
+                    <td>{bill.category ? <span className="adm-cat-badge">{normalizeBillCategory(bill.category)}</span> : "—"}</td>
                     <td>
                       {formatBRL(bill.amount)}
                       {status === "parcial" && (

@@ -75,7 +75,7 @@ describe("EditSaleModal", () => {
     render(<EditSaleModal sale={SALE} products={PRODUCTS} installmentFeeRate={rate} onConfirm={onConfirm} onDismiss={() => {}} />);
     fireEvent.change(screen.getByLabelText("Forma de pagamento"), { target: { value: "credit_card" } });
     fireEvent.change(screen.getByLabelText("Parcelas"), { target: { value: "3" } });
-    expect(txt()).toContain("R$ 13,20");
+    expect(txt()).toContain("R$ 13,33"); // 12 ÷ (1 − 0,10)
     fireEvent.click(screen.getByText("Salvar"));
     await waitFor(() => expect(onConfirm).toHaveBeenCalled());
     expect(onConfirm.mock.calls[0][0]).toMatchObject({ payments: [{ method: "credit_card" }], installments: 3 });
@@ -86,15 +86,15 @@ describe("EditSaleModal", () => {
     const sale = { ...SALE, paymentMethod: "misto", payments: [{ method: "cash", amount: 8 }, { method: "pix", amount: 4 }] };
     render(<EditSaleModal sale={sale} products={PRODUCTS} onConfirm={onConfirm} onDismiss={() => {}} />);
     fireEvent.click(screen.getByLabelText("Mais Heineken"));
-    expect(screen.getByLabelText("Valor 1").value).toBe("12");
-    expect(screen.getByLabelText("Valor 2").value).toBe("6");
+    expect(screen.getByLabelText("Valor 1").value.replace(/\u00a0/g, " ")).toBe("R$ 12,00");
+    expect(screen.getByLabelText("Valor 2").value.replace(/\u00a0/g, " ")).toBe("R$ 6,00");
 
-    fireEvent.change(screen.getByLabelText("Valor 1"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Valor 1"), { target: { value: "1000" } });
     expect(txt()).toContain("Falta alocar: R$ 2,00");
     fireEvent.click(screen.getByText("Salvar"));
     expect(txt()).toContain("A soma do pagamento precisa ser R$ 18,00.");
 
-    fireEvent.change(screen.getByLabelText("Valor 2"), { target: { value: "8" } });
+    fireEvent.change(screen.getByLabelText("Valor 2"), { target: { value: "800" } });
     fireEvent.click(screen.getByText("Salvar"));
     await waitFor(() => expect(onConfirm).toHaveBeenCalled());
     expect(onConfirm.mock.calls[0][0].payments).toEqual([

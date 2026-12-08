@@ -36,6 +36,11 @@
 
   /* Transição base */
   --t: 0.2s;
+
+  /* Controles nativos (lista do <select>, barra de rolagem, calendário)
+     no tema escuro. No Windows (WebView2) sem isso a lista do <select>
+     abre com fundo claro e o texto claro do tema some. */
+  color-scheme: dark;
 }
 
 /* Tema claro — opt-in via data-theme="light" no <html> (ver useTheme.js);
@@ -53,6 +58,15 @@
   --c-text-muted: #6b6b68;
   --c-text-dim: #a3a39f;
   --c-accent: #b8860b;
+  color-scheme: light;
+}
+
+/* Opções do <select>: o Windows desenha a lista com as cores do sistema,
+   não com as do <select> — fundo e texto explícitos pros dois temas. */
+select option,
+select optgroup {
+  background-color: var(--c-surface);
+  color: var(--c-text);
 }
 
 /* ─── BOTÃO BASE (via data-attr) ─────────────────────────────────── */
@@ -518,6 +532,18 @@ button:disabled {
 .adm-form-field textarea {
   font-family: inherit;
   resize: vertical;
+}
+/* Lista com o mesmo tamanho dos outros campos: sem isso o sistema
+   (macOS/Windows) desenha o <select> do jeito dele e ignora o padding. */
+.adm-form-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+  cursor: pointer;
 }
 .adm-form-field input:disabled {
   opacity: 0.4;

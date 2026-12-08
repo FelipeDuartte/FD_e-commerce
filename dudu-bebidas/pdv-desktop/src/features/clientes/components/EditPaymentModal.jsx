@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SPLIT_PAYMENT_METHODS } from "../../../shared/constants";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 // Corrige valor ou forma de um pagamento já registrado. Se o valor cair e
 // algum pedido deixar de estar quitado, o estoque dele volta (ver
@@ -35,10 +36,7 @@ export default function EditPaymentModal({ payment, onConfirm, onDismiss }) {
         <form onSubmit={handleConfirm}>
           <div className="adm-form-field">
             <label>Valor (R$)</label>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
+            <MoneyInput
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               autoFocus

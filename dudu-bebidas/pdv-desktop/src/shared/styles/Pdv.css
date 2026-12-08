@@ -1346,6 +1346,10 @@
   white-space: nowrap;
 }
 
+.pdv-receipt-status {
+  margin-top: 4px;
+  font-weight: 700;
+}
 .pdv-receipt-split {
   margin-left: 6px;
   font-size: 10px;
@@ -2619,10 +2623,6 @@
   background: var(--c-surface);
   color: var(--c-text);
   font-size: 13px;
-  color-scheme: dark;
-}
-:root[data-theme="light"] .pdv-past-date input {
-  color-scheme: light;
 }
 .pdv-past-item {
   display: flex;

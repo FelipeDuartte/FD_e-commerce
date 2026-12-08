@@ -1,3 +1,6 @@
+import { BILL_CATEGORIES, normalizeBillCategory } from "../billCategories";
+import MoneyInput from "../../../shared/components/MoneyInput";
+
 const DOCUMENT_TYPES = ["Boleto", "Nota Fiscal", "Recibo", "Outro"];
 
 export default function BillModal({
@@ -12,6 +15,10 @@ export default function BillModal({
   setBillModal,
 }) {
   const isNew = billModal === "new";
+  // Conta antiga com categoria escrita à mão que não é nenhuma das 4:
+  // continua aparecendo na lista pra não sumir ao editar.
+  const legacyCategory =
+    modalForm.category && !BILL_CATEGORIES.includes(modalForm.category) ? modalForm.category : null;
 
   return (
     <>
@@ -40,23 +47,21 @@ export default function BillModal({
             </div>
             <div className="adm-form-field">
               <label>Categoria</label>
-              <input
-                name="category"
-                value={modalForm.category}
-                onChange={handleModalChange}
-                placeholder="Ex: Despesa fixa, Despesa variável..."
-              />
+              <select name="category" value={modalForm.category} onChange={handleModalChange}>
+                <option value="">Selecione</option>
+                {BILL_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+                {legacyCategory && <option value={legacyCategory}>{normalizeBillCategory(legacyCategory)}</option>}
+              </select>
             </div>
           </div>
 
           <div className="adm-form-row" style={{ flexWrap: "wrap" }}>
             <div className="adm-form-field">
               <label>Valor (R$) *</label>
-              <input
+              <MoneyInput
                 name="amount"
-                type="number"
-                min="0"
-                step="0.01"
                 value={modalForm.amount}
                 onChange={handleModalChange}
               />

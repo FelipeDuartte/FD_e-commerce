@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatBRL } from "../../../shared/utils/format";
 import { SPLIT_PAYMENT_METHODS } from "../../../shared/constants";
+import MoneyInput from "../../../shared/components/MoneyInput";
 
 // Não oferece "fiado" como forma aqui de propósito — não faz sentido
 // quitar uma dívida com outra dívida (SPLIT_PAYMENT_METHODS já exclui).
@@ -45,11 +46,8 @@ export default function PayDebtModal({ customer, onConfirm, onDismiss }) {
 
         <div className="adm-form-field">
           <label>Valor recebido (R$)</label>
-          <input
-            type="number"
-            min="0"
+          <MoneyInput
             max={customer.balance.toFixed(2)}
-            step="0.01"
             value={amountInput}
             onChange={(e) => setAmountInput(e.target.value)}
             autoFocus
