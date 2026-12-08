@@ -45,8 +45,10 @@ export const roundCents = (v) => Math.round(v * 100) / 100;
 
 export function applyCreditCardFee(baseTotal, payment, installments, rateTable = DEFAULT_INSTALLMENT_FEE_RATE) {
   if (payment !== "credit_card") return baseTotal;
-  const rate = rateTable[installments] ?? 0;
-  return roundCents(baseTotal * (1 + rate));
+  // Taxa sai do valor cobrado: total ÷ (1 − taxa) deixa a base inteira pra loja.
+  const rate = Number(rateTable[installments] ?? 0);
+  if (!(rate > 0 && rate < 1)) return roundCents(baseTotal);
+  return roundCents(baseTotal / (1 - rate));
 }
 
 export const INITIAL_ADDRESS = {

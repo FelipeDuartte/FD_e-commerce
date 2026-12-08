@@ -9,11 +9,11 @@ describe("applyCreditCardFee (site)", () => {
   });
 
   it("crédito à vista usa a taxa de 1x", () => {
-    expect(applyCreditCardFee(100, "credit_card", 1)).toBe(103.26);
+    expect(applyCreditCardFee(100, "credit_card", 1)).toBe(103.37);
   });
 
   it("usa a tabela da loja quando vem do banco", () => {
-    expect(applyCreditCardFee(100, "credit_card", 2, { 2: 0.1 })).toBe(110);
+    expect(applyCreditCardFee(100, "credit_card", 2, { 2: 0.1 })).toBe(111.11);
   });
 
   it("parcela sem taxa cadastrada não cobra taxa", () => {
@@ -21,7 +21,7 @@ describe("applyCreditCardFee (site)", () => {
   });
 
   it("arredonda em centavos", () => {
-    expect(applyCreditCardFee(33.33, "credit_card", 1)).toBe(roundCents(33.33 * (1 + DEFAULT_INSTALLMENT_FEE_RATE[1])));
+    expect(applyCreditCardFee(33.33, "credit_card", 1)).toBe(roundCents(33.33 / (1 - DEFAULT_INSTALLMENT_FEE_RATE[1])));
     expect(String(applyCreditCardFee(33.33, "credit_card", 1)).split(".")[1]?.length ?? 0).toBeLessThanOrEqual(2);
   });
 });

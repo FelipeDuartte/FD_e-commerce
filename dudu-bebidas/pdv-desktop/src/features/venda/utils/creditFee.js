@@ -19,7 +19,12 @@ export const MAX_INSTALLMENTS_PDV = 8;
 
 export const roundCents = (v) => Math.round(v * 100) / 100;
 
+// A maquininha tira a taxa do valor COBRADO — total ÷ (1 − taxa) faz sobrar
+// exatamente o valor da venda pra loja (total × (1 + taxa) deixava menos).
+// Mesma conta da edge function (_shared/orderFulfillment.ts) e da
+// change_sale_payment (0062).
 export function applyCreditCardFee(total, installments, rateTable = DEFAULT_INSTALLMENT_FEE_RATE) {
-  const rate = rateTable[installments] ?? 0;
-  return roundCents(total * (1 + rate));
+  const rate = Number(rateTable[installments] ?? 0);
+  if (!(rate > 0 && rate < 1)) return roundCents(total);
+  return roundCents(total / (1 - rate));
 }

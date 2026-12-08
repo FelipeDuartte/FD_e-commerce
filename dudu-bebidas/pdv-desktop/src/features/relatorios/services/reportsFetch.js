@@ -8,11 +8,9 @@ const PARALLEL_PAGES = 4;
 
 /** ISO string for the 1st of the month, N months ago */
 function monthsAgo(n) {
-  const d = new Date();
-  d.setMonth(d.getMonth() - n);
-  d.setDate(1);
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
+  // Dia 1 antes de voltar os meses: em 31/03, setMonth(fev) caía em 03/03.
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() - n, 1).toISOString();
 }
 
 /**

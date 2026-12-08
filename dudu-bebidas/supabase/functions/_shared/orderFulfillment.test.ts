@@ -90,8 +90,8 @@ describe("fulfillOrder", () => {
 
     const insertedOrder = fake.rpcCalls[0].params.p_order;
     expect(insertedOrder.installments).toBe(1);
-    expect(insertedOrder.card_fee_amount).toBeCloseTo(3.26, 2);
-    expect(result.total).toBeCloseTo(103.26, 2);
+    expect(insertedOrder.card_fee_amount).toBeCloseTo(3.37, 2);
+    expect(result.total).toBeCloseTo(103.37, 2);
   });
 
   it("crédito balcão com parcelas válidas salva o número real e usa a taxa correspondente", async () => {
@@ -108,8 +108,8 @@ describe("fulfillOrder", () => {
 
     const insertedOrder = fake.rpcCalls[0].params.p_order;
     expect(insertedOrder.installments).toBe(4);
-    expect(insertedOrder.card_fee_amount).toBeCloseTo(7.36, 2);
-    expect(result.total).toBeCloseTo(107.36, 2);
+    expect(insertedOrder.card_fee_amount).toBeCloseTo(7.94, 2);
+    expect(result.total).toBeCloseTo(107.94, 2);
   });
 
   it("crédito balcão com parcelas inválidas cai pro default de 1x", async () => {

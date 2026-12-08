@@ -88,13 +88,16 @@ export function aggregateTopCustomers(orders, limit = 10) {
 }
 
 /**
- * Filters a list of orders to those created within the last `months` months.
+ * Pedidos dos últimos `months` meses do calendário, contando o atual:
+ * 1 = este mês, 3 = este + os 2 anteriores.
  */
-export function filterByPeriod(orders, months) {
-  const cutoff = new Date();
-  cutoff.setMonth(cutoff.getMonth() - months);
-  cutoff.setDate(1);
-  cutoff.setHours(0, 0, 0, 0);
+export function periodStart(months, now = new Date()) {
+  // new Date(ano, mês, 1) direto: setMonth num dia 29–31 pulava de mês.
+  return new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+}
+
+export function filterByPeriod(orders, months, now = new Date()) {
+  const cutoff = periodStart(months, now);
   return orders.filter((o) => new Date(o.created_at) >= cutoff);
 }
 

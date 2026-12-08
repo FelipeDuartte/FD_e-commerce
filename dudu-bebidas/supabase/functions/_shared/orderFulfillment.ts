@@ -258,7 +258,11 @@ export async function fulfillOrder(
     const rateTable = storeConfig?.credit_installment_fee_rate ?? FALLBACK_INSTALLMENT_FEE_RATE;
     cardFeeRate = rateTable[installmentsToSave ?? 1] ?? 0;
   }
-  const calculatedTotal = roundCents(totalAfterDiscount * (1 + cardFeeRate));
+  // A maquininha tira a taxa do valor cobrado: total ÷ (1 − taxa) faz sobrar
+  // a venda inteira pra loja (× (1 + taxa) deixava menos).
+  const calculatedTotal = cardFeeRate > 0 && cardFeeRate < 1
+    ? roundCents(totalAfterDiscount / (1 - cardFeeRate))
+    : roundCents(totalAfterDiscount);
   // Parte do total que é só taxa da maquininha, não valor de produto — o
   // relatório usa isso pra nunca contar taxa como faturamento (ver
   // reportsAggregate.js dos dois lados).

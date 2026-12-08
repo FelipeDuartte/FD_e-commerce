@@ -90,21 +90,20 @@ export function aggregateTopCustomers(orders, limit = 10) {
 }
 
 /**
- * Filtra pedidos por período — { unit: "days", amount: N } é uma janela
- * corrida (ex: "última semana" = hoje - 7 dias); { unit: "months", amount: N }
- * corta no dia 1 do mês N meses atrás (comportamento original, alinhado ao
- * calendário).
+ * Início do período — { unit: "days", amount: N } é uma janela corrida
+ * (ex: "última semana" = hoje - 7 dias); { unit: "months", amount: N } são
+ * N meses do calendário contando o atual: 1 = este mês, 3 = este + os 2
+ * anteriores.
  */
-export function periodCutoff(period) {
-  const cutoff = new Date();
+export function periodCutoff(period, now = new Date()) {
   if (period.unit === "days") {
+    const cutoff = new Date(now);
     cutoff.setDate(cutoff.getDate() - period.amount);
-  } else {
-    cutoff.setMonth(cutoff.getMonth() - period.amount);
-    cutoff.setDate(1);
+    cutoff.setHours(0, 0, 0, 0);
+    return cutoff;
   }
-  cutoff.setHours(0, 0, 0, 0);
-  return cutoff;
+  // new Date(ano, mês, 1) direto: setMonth num dia 29–31 pulava de mês.
+  return new Date(now.getFullYear(), now.getMonth() - (period.amount - 1), 1);
 }
 
 export function filterByPeriod(orders, period) {

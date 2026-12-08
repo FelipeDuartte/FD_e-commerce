@@ -3,6 +3,7 @@ import ProductModal from "./ProductModal";
 import DeleteProductModal from "./DeleteProductModal";
 import RegisterPurchaseModal from "./RegisterPurchaseModal";
 import ActionsMenu from "../../../shared/components/ActionsMenu";
+import { productMargin } from "../utils/productMargin";
 
 export default function ProdutosView({ produtos, categories }) {
   const {
@@ -16,6 +17,7 @@ export default function ProdutosView({ produtos, categories }) {
     similarProducts, duplicateWarning, confirmSaveDuplicate, dismissDuplicateWarning,
     handleNameBlur, applyProductName,
   } = produtos;
+  const productsById = new Map(products.map((p) => [p.id, p]));
 
   return (
     <>
@@ -121,21 +123,21 @@ export default function ProdutosView({ produtos, categories }) {
               </tr>
             </thead>
             <tbody>
-              {filteredProducts.map((p) => (
+              {filteredProducts.map((p) => {
+                const m = productMargin(p, productsById);
+                return (
                 <tr key={p.id} className={!p.is_active ? "adm-row-inactive" : ""}>
                   <td className="adm-td-id">{p.id}</td>
                   <td className="adm-td-name">{p.name}</td>
                   <td>
                     <span className="adm-cat-badge">{p.category}</span>
                   </td>
-                  <td>{formatBRL(p.price)}</td>
-                  <td>{p.cost_price ? formatBRL(p.cost_price) : "—"}</td>
+                  <td>{formatBRL(m.price)}</td>
+                  <td>{m.cost != null ? formatBRL(m.cost) : "—"}</td>
                   <td>
-                    {p.cost_price ? (
+                    {m.profit != null ? (
                       <span>
-                        {formatBRL(p.price - p.cost_price)}
-                        {" "}
-                        ({(((p.price - p.cost_price) / p.price) * 100).toFixed(0)}%)
+                        {formatBRL(m.profit)} ({m.pct.toFixed(0)}%)
                       </span>
                     ) : (
                       "—"
@@ -164,7 +166,8 @@ export default function ProdutosView({ produtos, categories }) {
                     </ActionsMenu>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
           {filteredProducts.length === 0 && (

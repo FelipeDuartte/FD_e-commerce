@@ -10,7 +10,8 @@ import CustomersTab from "./tabs/CustomersTab";
 
 const PERIODS = [
   { key: "7d", label: "Última semana", value: { unit: "days", amount: 7 } },
-  { key: "1m", label: "1 mês", value: { unit: "months", amount: 1 } },
+  { key: "30d", label: "Últimos 30 dias", value: { unit: "days", amount: 30 } },
+  { key: "1m", label: "Este mês", value: { unit: "months", amount: 1 } },
   { key: "3m", label: "3 meses", value: { unit: "months", amount: 3 } },
   { key: "6m", label: "6 meses", value: { unit: "months", amount: 6 } },
   { key: "12m", label: "12 meses", value: { unit: "months", amount: 12 } },

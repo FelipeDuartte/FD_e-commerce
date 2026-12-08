@@ -1,6 +1,7 @@
 import { supabase, getCurrentStoreId } from "../../../shared/supabase/Supabaseclient";
 import { calcDiscount } from "../utils/productConstants";
 import { normalizeProductName } from "../utils/productNameMatch";
+import { stockTarget } from "../utils/stockTarget";
 import { AdminServiceError } from "../../../shared/services/AdminServiceError";
 
 async function getCurrentUserId() {
@@ -176,12 +177,13 @@ export async function registerProductPurchase(product, quantity, totalPaid) {
   const qty = Number(quantity);
   const total = Number(totalPaid);
   const unitCost = total / qty;
+  const { productId, units } = stockTarget(product);
 
   const { data, error } = await supabase.rpc("register_product_purchase", {
     p_store_id: product.store_id,
-    p_product_id: product.id,
-    p_quantity: qty,
-    p_unit_cost: unitCost,
+    p_product_id: productId,
+    p_quantity: qty * units,
+    p_unit_cost: total / (qty * units),
   });
 
   if (error) {
@@ -190,7 +192,9 @@ export async function registerProductPurchase(product, quantity, totalPaid) {
   if (!data?.success) {
     throw new AdminServiceError(data?.error || "Não foi possível registrar a compra.");
   }
-  return { previousCost: data.previous_cost, newCost: data.new_cost, unitCost };
+  // Fardo: o banco guarda o custo por unidade da base — a tela compara por fardo.
+  const perPack = (v) => (v == null ? v : Number(v) * units);
+  return { previousCost: perPack(data.previous_cost), newCost: perPack(data.new_cost), unitCost };
 }
 
 // Entrada de bonificação (grátis) — não mexe em cost_price (ver migration
@@ -201,8 +205,8 @@ export async function registerProductBonus(product, quantity) {
 
   const { data, error } = await supabase.rpc("register_product_bonus", {
     p_store_id: product.store_id,
-    p_product_id: product.id,
-    p_quantity: qty,
+    p_product_id: stockTarget(product).productId,
+    p_quantity: qty * stockTarget(product).units,
   });
 
   if (error) {

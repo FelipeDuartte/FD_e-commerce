@@ -5,7 +5,7 @@ import "./AdminReports.css";
 // ── Period selector ───────────────────────────────────────────────────────────
 
 const PERIODS = [
-  { value: 1, label: "1 mês" },
+  { value: 1, label: "Este mês" },
   { value: 3, label: "3 meses" },
   { value: 6, label: "6 meses" },
   { value: 12, label: "12 meses" },
