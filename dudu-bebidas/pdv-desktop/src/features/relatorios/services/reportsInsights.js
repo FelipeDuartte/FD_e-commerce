@@ -4,6 +4,7 @@
 
 import { netRevenue, periodCutoff } from "./reportsAggregate";
 import { normalizeBillCategory } from "../../contas-a-pagar/billCategories";
+import { getPdvPrice } from "../../venda/utils/pricing";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const round2 = (v) => Math.round(v * 100) / 100;
@@ -75,11 +76,14 @@ export function buildSaleLines(orders, items, costAt) {
   for (const [orderId, orderItems] of itemsByOrder) {
     const order = ordersById.get(orderId);
     if (!order) continue;
-    const gross = orderItems.reduce((s, i) => s + Number(i.price ?? 0) * (i.quantity ?? 0), 0);
+    // Item devolvido (fiado) sai da venda: o total do pedido já caiu pelo
+    // preço cheio dele, então conta só o que ficou com o cliente.
+    const keptQty = (i) => Math.max(0, (i.quantity ?? 0) - (i.returned_quantity ?? 0));
+    const gross = orderItems.reduce((s, i) => s + Number(i.price ?? 0) * keptQty(i), 0);
     const discountRatio = gross > 0 ? Math.min(Number(order.discount_amount ?? 0) / gross, 1) : 0;
 
     for (const i of orderItems) {
-      const quantity = i.quantity ?? 0;
+      const quantity = keptQty(i);
       if (quantity <= 0) continue;
       const revenue = Number(i.price ?? 0) * quantity * (1 - discountRatio);
       const unitCost = i.product_id ? costAt(i.product_id, order.created_at) : null;
@@ -164,20 +168,31 @@ export function aggregateMargins(lines, products) {
  * Caixa do período: dinheiro que entrou (vendas recebidas + fiado recebido)
  * menos contas pagas. Não subtrai custo dos produtos de novo — a compra de
  * mercadoria normalmente já está nas contas pagas (boleto do fornecedor).
+ *
+ * billPayments: uma linha por baixa ({ amount, paid_at, category }) — conta
+ * paga em duas vezes entra em cada período pela data de cada pagamento.
+ * Bonificação: valor das unidades grátis no preço do balcão e no do site
+ * (preços atuais).
  */
-export function aggregateCashResult(revenueRows, bills, stockEntries, period) {
+export function aggregateCashResult(revenueRows, billPayments, stockEntries, period, products = []) {
   const cutoff = periodCutoff(period);
   const received = revenueRows.reduce((s, o) => s + netRevenue(o), 0);
-  const paidBills = bills.filter((b) => new Date(`${b.paid_at}T12:00:00`) >= cutoff);
-  const paid = paidBills.reduce((s, b) => s + Number(b.amount_paid ?? b.amount ?? 0), 0);
+  const paidBills = billPayments.filter((b) => new Date(`${b.paid_at}T12:00:00`) >= cutoff);
+  const paid = paidBills.reduce((s, b) => s + Number(b.amount ?? 0), 0);
 
   const billsByCategory = new Map();
   for (const b of paidBills) {
     const key = normalizeBillCategory(b.category) ?? "Sem categoria";
-    billsByCategory.set(key, (billsByCategory.get(key) ?? 0) + Number(b.amount_paid ?? b.amount ?? 0));
+    billsByCategory.set(key, (billsByCategory.get(key) ?? 0) + Number(b.amount ?? 0));
   }
 
   const bonuses = stockEntries.filter((e) => e.reason === "bonificacao" && new Date(e.created_at) >= cutoff);
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const bonusAt = (priceOf) =>
+    bonuses.reduce((s, e) => {
+      const p = byId.get(e.product_id);
+      return s + (p ? Number(priceOf(p) ?? 0) * (e.quantity ?? 0) : 0);
+    }, 0);
 
   return {
     received,
@@ -187,7 +202,8 @@ export function aggregateCashResult(revenueRows, bills, stockEntries, period) {
       .map(([category, amount]) => ({ category, amount }))
       .sort((a, b) => b.amount - a.amount),
     bonusUnits: bonuses.reduce((s, e) => s + (e.quantity ?? 0), 0),
-    bonusValue: bonuses.reduce((s, e) => s + Number(e.bonus_value ?? 0), 0),
+    bonusValueBalcao: bonusAt(getPdvPrice),
+    bonusValueSite: bonusAt((p) => p.price),
   };
 }
 

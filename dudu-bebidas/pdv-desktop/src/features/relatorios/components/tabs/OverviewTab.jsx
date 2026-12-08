@@ -12,7 +12,7 @@ export default function OverviewTab({ data, channel }) {
       <SummaryGrid
         cards={[
           { icon: "💰", value: formatBRL(summary.totalRevenue), label: "Faturamento recebido" },
-          { icon: "🧾", value: summary.totalOrders, label: channel === "balcao" ? "Vendas" : "Vendas e pedidos" },
+          { icon: "🧾", value: summary.totalOrders, label: { balcao: "Vendas", online: "Pedidos" }[channel] ?? "Vendas e pedidos" },
           { icon: "🎯", value: formatBRL(summary.avgTicket), label: "Ticket médio" },
           channel === "geral" && {
             icon: "🧮",

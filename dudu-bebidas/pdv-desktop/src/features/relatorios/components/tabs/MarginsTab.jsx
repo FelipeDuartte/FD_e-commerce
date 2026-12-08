@@ -16,7 +16,7 @@ function sortRows(rows, sort) {
 }
 
 export default function MarginsTab({ data }) {
-  const { margins, cash } = data;
+  const { margins, marginsByChannel, cash } = data;
   const [sort, setSort] = useState("profit");
   const rows = useMemo(() => sortRows(margins.rows, sort), [margins.rows, sort]);
 
@@ -31,6 +31,16 @@ export default function MarginsTab({ data }) {
               <span>Lucro bruto</span>
               <strong>{formatBRL(margins.totals.profit)} · {fmtPct(margins.totals.marginPct, 1)}</strong>
             </div>
+            {marginsByChannel && (
+              <div className="rpt-result-breakdown">
+                {[["🧾 Balcão", marginsByChannel.balcao], ["🌐 Site", marginsByChannel.online]].map(([label, t]) => (
+                  <div key={label} className="rpt-result-row rpt-result-sub">
+                    <span>{label} · vendido {formatBRL(t.revenue)}</span>
+                    <span>lucro {formatBRL(t.profit)} · {fmtPct(t.marginPct, 1)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             {margins.noCostRevenue > 0 && (
               <p className="rpt-result-note">
                 ⚠️ {formatBRL(margins.noCostRevenue)} em vendas de produtos sem custo cadastrado ficaram de fora — aparecem como “sem custo” na tabela de produtos.
@@ -57,7 +67,8 @@ export default function MarginsTab({ data }) {
             )}
             {cash.bonusUnits > 0 && (
               <p className="rpt-result-note">
-                🎁 Bonificações recebidas: {cash.bonusUnits} un. — valor de venda estimado {formatBRL(cash.bonusValue)}.
+                🎁 Bonificações recebidas: {cash.bonusUnits} un. — vale {formatBRL(cash.bonusValueBalcao)} no balcão ·{" "}
+                {formatBRL(cash.bonusValueSite)} no site.
               </p>
             )}
           </div>

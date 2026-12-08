@@ -8,6 +8,12 @@ import StockTab from "./tabs/StockTab";
 import DeliveryTab from "./tabs/DeliveryTab";
 import CustomersTab from "./tabs/CustomersTab";
 
+const CHANNEL_LABEL = {
+  balcao: "Só vendas do balcão",
+  online: "Só pedidos do site",
+  geral: "Site + balcão juntos",
+};
+
 const PERIODS = [
   { key: "7d", label: "Última semana", value: { unit: "days", amount: 7 } },
   { key: "30d", label: "Últimos 30 dias", value: { unit: "days", amount: 30 } },
@@ -83,7 +89,7 @@ export default function RelatoriosView() {
         <div>
           <h1 className="adm-title">Relatórios</h1>
           <p className="adm-subtitle">
-            {channel === "balcao" ? "Só vendas do balcão" : "Site + balcão juntos"} · só pedidos já concluídos
+            {CHANNEL_LABEL[channel]} · só pedidos já concluídos
           </p>
         </div>
         <div className="rpt-header-actions">
@@ -117,10 +123,16 @@ export default function RelatoriosView() {
               🧾 Balcão
             </button>
             <button
+              className={`pdv-clientes-filter-btn ${channel === "online" ? "active" : ""}`}
+              onClick={() => setChannel("online")}
+            >
+              🌐 Site
+            </button>
+            <button
               className={`pdv-clientes-filter-btn ${channel === "geral" ? "active" : ""}`}
               onClick={() => setChannel("geral")}
             >
-              🌐 Site + Balcão
+              🔀 Site + Balcão
             </button>
           </div>
 

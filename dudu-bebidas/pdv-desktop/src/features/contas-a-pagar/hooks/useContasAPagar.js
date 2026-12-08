@@ -57,6 +57,7 @@ export function useContasAPagar() {
     try {
       setBills(await listAccountsPayable());
     } catch (e) {
+      console.error(e);
       setError(e.message);
     }
     setLoading(false);

@@ -23,14 +23,16 @@ function summarise(bills) {
   let pagoNoMes = 0;
 
   for (const bill of bills) {
-    const status = getBillStatus(bill);
-    if (status === "pago") {
-      const paidDate = new Date(`${bill.paid_at}T00:00:00`);
+    // Cada baixa conta no mês em que foi feita (inclusive parcial).
+    for (const p of bill.accounts_payable_payments ?? []) {
+      const paidDate = new Date(`${p.paid_at}T00:00:00`);
       if (paidDate.getMonth() === now.getMonth() && paidDate.getFullYear() === now.getFullYear()) {
-        pagoNoMes += Number(bill.amount_paid ?? bill.amount);
+        pagoNoMes += Number(p.amount);
       }
-      continue;
     }
+
+    const status = getBillStatus(bill);
+    if (status === "pago") continue;
 
     // a_vencer, vencido e parcial ainda têm dívida em aberto — o que falta
     // pagar entra no total certo (vencido ou a vencer) conforme a data,

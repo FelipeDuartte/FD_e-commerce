@@ -20,7 +20,7 @@ export default function DeliveryTab({ data, channel }) {
           { icon: "💰", value: formatBRL(d.revenue), label: "Faturado em entregas" },
           { icon: "🎯", value: formatBRL(d.avgTicket), label: "Ticket médio da entrega" },
           { icon: "🚚", value: formatBRL(d.fees), label: "Taxas de entrega", small: "calculadas pelo total do pedido" },
-          channel === "geral" && { icon: "🏪", value: d.pickups, label: "Retiradas (site)" },
+          channel !== "balcao" && { icon: "🏪", value: d.pickups, label: "Retiradas (site)" },
           d.dispatch && {
             icon: "⏱️",
             value: `${fmtNum(d.dispatch.median, 0)} min`,
@@ -30,7 +30,7 @@ export default function DeliveryTab({ data, channel }) {
         ]}
       />
 
-      {channel === "geral" && d.lost.rejected + d.lost.cancelled > 0 && (
+      {channel !== "balcao" && d.lost.rejected + d.lost.cancelled > 0 && (
         <div className={`rpt-alert ${d.lost.ratePct >= 10 ? "rpt-alert-warn" : "rpt-alert-muted"}`}>
           <strong>
             ❌ {d.lost.rejected + d.lost.cancelled} pedido(s) do site perdidos · {fmtPct(d.lost.ratePct, 1)} dos pedidos

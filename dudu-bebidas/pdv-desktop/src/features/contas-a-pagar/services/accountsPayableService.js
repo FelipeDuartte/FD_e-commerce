@@ -47,7 +47,8 @@ export function validateBillPayload(bill) {
 export async function listAccountsPayable() {
   const { data, error } = await supabase
     .from("accounts_payable")
-    .select("*")
+    // Baixas uma a uma (migration 0063) — "pago no mês" soma pela data de cada.
+    .select("*, accounts_payable_payments(amount, paid_at)")
     .order("due_date");
 
   if (error) {

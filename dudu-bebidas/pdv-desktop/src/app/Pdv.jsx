@@ -311,7 +311,7 @@ export default function Pdv({ theme, onToggleTheme }) {
               <ProdutosView produtos={produtos} categories={dbCategories} />
             )}
 
-            {pdvView === "estoque" && <EstoqueView onProductsChanged={reloadProducts} />}
+            {pdvView === "estoque" && <EstoqueView products={produtos.products} onProductsChanged={reloadProducts} />}
 
             {pdvView === "relatorios" && <RelatoriosView />}
 

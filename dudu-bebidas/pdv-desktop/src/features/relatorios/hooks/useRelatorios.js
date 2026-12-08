@@ -45,7 +45,7 @@ const cache = { raw: null, fetchedAt: 0 };
  *     saiu, inclusive fiado — o produto saiu da loja na hora.
  */
 export function useRelatorios() {
-  const [channel, setChannel] = useState("balcao"); // "balcao" | "geral"
+  const [channel, setChannel] = useState("balcao"); // "balcao" | "online" | "geral"
   const [period, setPeriod] = useState({ unit: "months", amount: 1 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -93,20 +93,22 @@ export function useRelatorios() {
 
   const reportData = useMemo(() => {
     if (!raw || !base) return null;
-    const inChannel = (o) => channel === "geral" || o.channel === "balcao";
+    const inChannel = (o) => channel === "geral" || o.channel === channel;
 
     const sales = filterByPeriod(raw.orders, period).filter(inChannel);
     const saleIds = new Set(sales.map((o) => o.id));
     const items = raw.items.filter((i) => saleIds.has(i.order_id));
     const payments = raw.payments.filter((p) => saleIds.has(p.order_id));
-    const receipts = filterByPeriod(raw.receipts, period);
+    // Recebimento de fiado é do balcão (channel "balcao" na linha).
+    const allReceipts = filterByPeriod(raw.receipts, period);
+    const receipts = allReceipts.filter(inChannel);
     const revenueRows = [...sales.filter((o) => o.payment_method !== "fiado"), ...receipts];
     const lines = base.allLines.filter((l) => saleIds.has(l.orderId));
 
     // Caixa usa a loja toda (as contas pagas não são separadas por canal).
     const allRevenueRows = [
       ...filterByPeriod(raw.orders, period).filter((o) => o.payment_method !== "fiado"),
-      ...receipts,
+      ...allReceipts,
     ];
 
     return {
@@ -122,7 +124,15 @@ export function useRelatorios() {
       abc: aggregateAbc(lines, raw.products),
       packVsUnit: aggregatePackVsUnit(lines, raw.products),
       margins: aggregateMargins(lines, raw.products),
-      cash: aggregateCashResult(allRevenueRows, raw.bills, raw.stockEntries, period),
+      // Site + Balcão: lucro e margem de cada origem, cada uma com o preço
+      // que foi cobrado nela.
+      marginsByChannel: channel === "geral"
+        ? {
+            balcao: aggregateMargins(lines.filter((l) => l.channel === "balcao"), raw.products).totals,
+            online: aggregateMargins(lines.filter((l) => l.channel === "online"), raw.products).totals,
+          }
+        : null,
+      cash: aggregateCashResult(allRevenueRows, raw.bills, raw.stockEntries, period, raw.products),
       delivery: aggregateDelivery(sales, items, filterByPeriod(raw.lostOrders, period)),
       topCustomers: aggregateTopCustomers(sales.filter((o) => o.payment_method !== "fiado")),
     };

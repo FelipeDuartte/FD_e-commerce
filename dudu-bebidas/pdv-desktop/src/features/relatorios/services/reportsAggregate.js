@@ -51,11 +51,14 @@ export function aggregateTopProducts(items, limit = 10) {
   for (const item of items) {
     const name = item.name?.trim();
     if (!name) continue;
+    // Devolvido (fiado) não conta como vendido.
+    const quantity = Math.max(0, (item.quantity ?? 0) - (item.returned_quantity ?? 0));
     if (!map[name]) map[name] = { name, quantity: 0, revenue: 0 };
-    map[name].quantity += item.quantity ?? 0;
-    map[name].revenue += (item.price ?? 0) * (item.quantity ?? 0);
+    map[name].quantity += quantity;
+    map[name].revenue += (item.price ?? 0) * quantity;
   }
   return Object.values(map)
+    .filter((p) => p.quantity > 0)
     .sort((a, b) => b.quantity - a.quantity)
     .slice(0, limit);
 }

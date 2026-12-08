@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aggregateCashResult, buildCostResolver } from "./reportsInsights";
-import { periodCutoff } from "./reportsAggregate";
+import { aggregateCashResult, buildCostResolver, buildSaleLines } from "./reportsInsights";
+import { aggregateTopProducts, periodCutoff } from "./reportsAggregate";
 
 const today = new Date().toISOString().slice(0, 10);
 const bill = (category, amount) => ({ category, amount, amount_paid: amount, paid_at: today });
@@ -62,5 +62,47 @@ describe("buildCostResolver — custo do fardo", () => {
   it("sem compra da base antes da venda: usa a do fardo", () => {
     const costAt = buildCostResolver([{ id: "lata", cost_price: null }, products[1]], [compra("fardo", 30, "2026-01-01T10:00:00Z")]);
     expect(costAt("fardo", "2026-03-01T10:00:00Z")).toBe(30);
+  });
+});
+
+describe("aggregateCashResult — conta paga em mais de uma vez", () => {
+  it("cada baixa entra no período da própria data", () => {
+    const now = new Date();
+    const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 10);
+    const payments = [
+      { category: "CUSTO FIXO", amount: 500, paid_at: `${ym(lastMonth)}-10` },
+      { category: "CUSTO FIXO", amount: 500, paid_at: `${ym(now)}-01` },
+    ];
+    expect(aggregateCashResult([], payments, [], { unit: "months", amount: 1 }).paid).toBe(500);
+    expect(aggregateCashResult([], payments, [], { unit: "months", amount: 2 }).paid).toBe(1000);
+  });
+});
+
+describe("aggregateCashResult — bonificação nos dois preços", () => {
+  it("vale pelo preço do balcão e pelo do site", () => {
+    const products = [{ id: "lata", price: 4, old_price: 5, promotion: true }];
+    const entries = [{ reason: "bonificacao", product_id: "lata", quantity: 10, created_at: new Date().toISOString() }];
+    const r = aggregateCashResult([], [], entries, { unit: "months", amount: 1 }, products);
+    expect(r.bonusUnits).toBe(10);
+    expect(r.bonusValueBalcao).toBe(50);
+    expect(r.bonusValueSite).toBe(40);
+  });
+});
+
+describe("item devolvido (fiado) sai da venda", () => {
+  const orders = [{ id: "o1", created_at: "2026-12-01T10:00:00Z", discount_amount: 0, channel: "balcao" }];
+  const items = [
+    { order_id: "o1", product_id: "a", name: "A", price: 10, quantity: 3, returned_quantity: 1 },
+    { order_id: "o1", product_id: "b", name: "B", price: 5, quantity: 2, returned_quantity: 2 },
+  ];
+
+  it("margem conta só o que ficou com o cliente", () => {
+    const lines = buildSaleLines(orders, items, () => 6);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ productId: "a", quantity: 2, revenue: 20, cost: 12 });
+  });
+  it("mais vendidos também", () => {
+    expect(aggregateTopProducts(items)).toEqual([{ name: "A", quantity: 2, revenue: 20 }]);
   });
 });

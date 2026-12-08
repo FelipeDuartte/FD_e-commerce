@@ -58,7 +58,7 @@ export async function fetchSalesForReports() {
     table: "orders",
     columns:
       "id, total, discount_amount, card_fee_amount, payment_method, channel, created_at, address, on_the_way_at, courier_name, " +
-      "order_items(product_id, name, quantity, price), order_payments(method, amount)",
+      "order_items(product_id, name, quantity, price, returned_quantity), order_payments(method, amount)",
     // Só pedido concluído — em aberto ainda não virou venda, e
     // rejeitado/cancelado nunca vira.
     apply: (q) => q.gte("created_at", cutoff).eq("status", "delivered").order("created_at", { ascending: true }),
@@ -129,13 +129,22 @@ export function fetchStockEntriesForReports() {
   });
 }
 
-/** Contas pagas nos últimos 12 meses — saída de caixa no resultado do período. */
-export function fetchPaidBillsForReports() {
+/**
+ * Baixas de contas a pagar dos últimos 12 meses (accounts_payable_payments,
+ * migration 0063) — cada pagamento na própria data, mesmo quando a conta foi
+ * paga em mais de uma vez. Formato: { amount, paid_at, category }.
+ */
+export async function fetchPaidBillsForReports() {
   const cutoff = monthsAgo(12).slice(0, 10);
-  return fetchAllPages({
-    table: "accounts_payable",
-    columns: "id, amount, amount_paid, paid_at, category",
-    apply: (q) => q.not("paid_at", "is", null).gte("paid_at", cutoff).order("paid_at", { ascending: true }),
+  const rows = await fetchAllPages({
+    table: "accounts_payable_payments",
+    columns: "id, amount, paid_at, accounts_payable(category)",
+    apply: (q) => q.gte("paid_at", cutoff).order("paid_at", { ascending: true }),
     errorMessage: "Não foi possível carregar as contas pagas.",
   });
+  return rows.map((r) => ({
+    amount: Number(r.amount),
+    paid_at: r.paid_at,
+    category: r.accounts_payable?.category ?? null,
+  }));
 }

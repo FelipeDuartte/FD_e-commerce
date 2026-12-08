@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatBRL } from "../../../shared/utils/format";
 import { listStockMovements, undoProductPurchase } from "../services/stockService";
 import { useStockMovementsRealtime } from "../hooks/useStockMovementsRealtime";
 import UndoPurchaseModal from "./UndoPurchaseModal";
+import { getPdvPrice } from "../../venda/utils/pricing";
 
 const REASON_ICON = {
   venda: "🛒",
@@ -27,7 +28,8 @@ const REASON_FILTERS = [
 
 // onProductsChanged: recarrega a lista de produtos (Venda/Produtos) — o
 // custo vive em product_costs e não chega pelo tempo real de products.
-export default function EstoqueView({ onProductsChanged }) {
+export default function EstoqueView({ products = [], onProductsChanged }) {
+  const productsById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const [movements, setMovements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -178,8 +180,11 @@ export default function EstoqueView({ onProductsChanged }) {
                   </td>
                   <td>
                     {REASON_ICON[m.reason] ?? ""} {m.origin}
-                    {m.reason === "bonificacao" && m.bonusValue != null && (
-                      <span className="pdv-bonus-value-hint"> · lucro {formatBRL(m.bonusValue)}</span>
+                    {m.reason === "bonificacao" && productsById.has(m.productId) && (
+                      <span className="pdv-bonus-value-hint">
+                        {" "}· balcão {formatBRL(m.quantity * Number(getPdvPrice(productsById.get(m.productId)) ?? 0))}
+                        {" "}· site {formatBRL(m.quantity * Number(productsById.get(m.productId).price ?? 0))}
+                      </span>
                     )}
                   </td>
                   <td>

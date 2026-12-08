@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatBRL } from "../../../shared/utils/format";
 import MoneyInput from "../../../shared/components/MoneyInput";
+import { getPdvPrice } from "../../venda/utils/pricing";
 
 // Pede quantidade + valor TOTAL pago (não custo por unidade direto) —
 // é assim que a nota fiscal chega na mão do dono, o sistema calcula o
@@ -25,7 +26,11 @@ export default function RegisterPurchaseModal({ product, onConfirmPurchase, onCo
   const totalNum = Number(totalPaid);
   const unitLabel = product.pack_of_product_id && Number(product.pack_units) > 0 ? "fardo" : "unidade";
   const unitCostPreview = qtyNum > 0 && totalNum > 0 ? totalNum / qtyNum : null;
-  const bonusValuePreview = qtyNum > 0 && product.price > 0 ? qtyNum * product.price : null;
+  // Bonificação vale o preço de venda de cada canal (custo zero).
+  const balcaoPrice = Number(getPdvPrice(product) ?? 0);
+  const sitePrice = Number(product.price ?? 0);
+  const bonusAtBalcao = qtyNum > 0 ? qtyNum * balcaoPrice : null;
+  const bonusAtSite = qtyNum > 0 ? qtyNum * sitePrice : null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -71,8 +76,12 @@ export default function RegisterPurchaseModal({ product, onConfirmPurchase, onCo
                   <strong>{qtyNum}</strong>
                 </div>
                 <div className="pdv-purchase-down">
-                  <span>Lucro estimado dessa bonificação</span>
-                  <strong>{formatBRL(result.bonusValue)}</strong>
+                  <span>Vale no balcão</span>
+                  <strong>{formatBRL(bonusAtBalcao)}</strong>
+                </div>
+                <div className="pdv-purchase-down">
+                  <span>Vale no site</span>
+                  <strong>{formatBRL(bonusAtSite)}</strong>
                 </div>
               </div>
             ) : (
@@ -150,8 +159,9 @@ export default function RegisterPurchaseModal({ product, onConfirmPurchase, onCo
             )}
             {isBonus && (
               <p className="pdv-bill-hint">
-                Preço de venda atual: {formatBRL(product.price)}
-                {bonusValuePreview !== null && ` — lucro estimado: ${formatBRL(bonusValuePreview)}`}
+                Balcão {formatBRL(balcaoPrice)}
+                {bonusAtBalcao !== null && ` → ${formatBRL(bonusAtBalcao)}`} · Site {formatBRL(sitePrice)}
+                {bonusAtSite !== null && ` → ${formatBRL(bonusAtSite)}`}
               </p>
             )}
 
