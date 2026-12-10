@@ -954,6 +954,12 @@
   max-width: 420px;
 }
 
+.pdv-clientes-edit-form .adm-store-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 .pdv-clientes-tx-filters {
   margin: 10px 0 12px;
 }
@@ -1044,6 +1050,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.pdv-pay-mode-row {
+  grid-template-columns: auto;
+  justify-content: start;
 }
 
 .pdv-delivery-toggle-btn {
@@ -1159,27 +1170,6 @@
 .pdv-discount-row {
   display: flex;
   gap: 8px;
-}
-
-.pdv-discount-mode {
-  display: flex;
-  border: 1px solid rgba(255, 215, 0, 0.2);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.pdv-discount-mode-btn {
-  padding: 8px 12px;
-  border: none;
-  background: transparent;
-  color: var(--c-text);
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.pdv-discount-mode-btn.active {
-  background: rgba(255, 215, 0, 0.15);
-  font-weight: 600;
 }
 
 .pdv-discount-input {

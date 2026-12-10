@@ -134,7 +134,7 @@ export function SalesRows({
                   onClick={() => onCancelSale(sale)}
                   disabled={cancellingId === sale.orderId}
                 >
-                  {cancellingId === sale.orderId ? "..." : "🗑️ Cancelar"}
+                  {cancellingId === sale.orderId ? "..." : "Cancelar"}
                 </button>
               ) : (
                 <span className="pdv-sale-locked-label" title="Só é possível cancelar vendas do caixa aberto agora">

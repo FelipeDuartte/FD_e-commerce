@@ -132,7 +132,7 @@ export default function EstoqueView({ products = [], onProductsChanged }) {
       <div className="adm-product-filters">
         <input
           className="adm-product-search"
-          placeholder="🔍 Buscar por produto..."
+          placeholder="🔍 Buscar por nome ou código de barras..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />

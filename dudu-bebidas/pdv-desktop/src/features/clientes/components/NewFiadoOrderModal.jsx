@@ -96,7 +96,7 @@ export default function NewFiadoOrderModal({ customer, onConfirm, onDismiss }) {
                       title="Remover item"
                       onClick={() => cart.removeFromCart(item.id)}
                     >
-                      🗑️
+                      ✕
                     </button>
                   </div>
                 ))}
@@ -122,7 +122,7 @@ export default function NewFiadoOrderModal({ customer, onConfirm, onDismiss }) {
             onClick={handleConfirm}
             disabled={saving || cart.cart.length === 0}
           >
-            {saving ? "Registrando..." : "✅ Registrar pedido"}
+            {saving ? "Registrando..." : "Registrar pedido"}
           </button>
           <button className="adm-btn-back" onClick={onDismiss} disabled={saving}>
             Cancelar

@@ -17,7 +17,7 @@ import { calcDiscount, calcSubtotal } from "../utils/saleMath";
 // existe seria overselling de verdade.
 export function useCart({ ignoreStockLimit = false } = {}) {
   const [cart, setCart] = useState([]);
-  const [discountMode, setDiscountMode] = useState("amount");
+  // Desconto do balcão é só em porcentagem.
   const [discountInput, setDiscountInput] = useState("");
 
   // usePromoPrice: true cobra a promoção do PDV (pdv_promo_price) em vez do
@@ -72,15 +72,15 @@ export function useCart({ ignoreStockLimit = false } = {}) {
   const subtotal = useMemo(() => calcSubtotal(cart), [cart]);
 
   const discountAmount = useMemo(
-    () => calcDiscount(subtotal, discountMode, discountInput),
-    [discountInput, discountMode, subtotal],
+    () => calcDiscount(subtotal, "percent", discountInput),
+    [discountInput, subtotal],
   );
 
   const cartTotal = roundCents(subtotal - discountAmount);
 
   return {
     cart, addToCart, updateQuantity, removeFromCart, clearCart,
-    discountMode, setDiscountMode, discountInput, setDiscountInput,
+    discountInput, setDiscountInput,
     subtotal, discountAmount, cartTotal,
   };
 }

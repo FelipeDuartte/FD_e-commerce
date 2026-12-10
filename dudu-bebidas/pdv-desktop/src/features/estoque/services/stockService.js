@@ -17,6 +17,22 @@ const REASON_LABEL = {
 // apareceria errado pra elas se caíssem nesse cálculo.
 const SALE_REASONS = new Set(["venda", "cancelamento"]);
 
+// Produtos da loja cujo código de barras (EAN) contém o termo — o leitor
+// digita o código inteiro, mas um pedaço também acha.
+async function findProductIdsByEan(term) {
+  if (!/\d{3,}/.test(term)) return [];
+  const { data, error } = await supabase
+    .from("products")
+    .select("id")
+    .eq("store_id", getCurrentStoreId())
+    .ilike("ean", `%${term}%`)
+    .limit(50);
+  if (error) {
+    throw new AdminServiceError("Não foi possível buscar pelo código de barras.", error);
+  }
+  return (data ?? []).map((p) => p.id);
+}
+
 export async function listStockMovements({ page = 0, reason = "todos", search = "" } = {}) {
   const from = page * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
@@ -27,8 +43,15 @@ export async function listStockMovements({ page = 0, reason = "todos", search = 
     .order("created_at", { ascending: false });
 
   if (reason !== "todos") query = query.eq("reason", reason);
-  const trimmedSearch = search.trim();
-  if (trimmedSearch) query = query.ilike("product_name", `%${trimmedSearch}%`);
+  // Vírgula e parênteses quebram o filtro "or" do PostgREST.
+  const trimmedSearch = search.trim().replace(/[,()]/g, " ").trim();
+  if (trimmedSearch) {
+    const ids = await findProductIdsByEan(trimmedSearch);
+    const byName = `product_name.ilike.%${trimmedSearch}%`;
+    query = ids.length
+      ? query.or(`${byName},product_id.in.(${ids.map((id) => `"${id}"`).join(",")})`)
+      : query.ilike("product_name", `%${trimmedSearch}%`);
+  }
 
   const { data, error, count } = await query.range(from, to);
 

@@ -4,6 +4,7 @@ import { DEFAULT_INSTALLMENT_FEE_RATE, MAX_INSTALLMENTS_PDV, applyCreditCardFee 
 import FiadoCustomerPicker from "./FiadoCustomerPicker";
 import SavedAddressPicker from "./SavedAddressPicker";
 import MoneyInput from "../../../shared/components/MoneyInput";
+import PercentInput from "../../../shared/components/PercentInput";
 
 const INSTALLMENT_OPTIONS = Array.from({ length: MAX_INSTALLMENTS_PDV }, (_, i) => i + 1);
 
@@ -25,7 +26,7 @@ function handlePaymentGridKeyDown(e, index, total) {
 
 export default function CartPanel({
   cart, updateQuantity, removeFromCart,
-  paymentMethod, setPaymentMethod, installments, setInstallments, discountMode, setDiscountMode, discountInput, setDiscountInput,
+  paymentMethod, setPaymentMethod, installments, setInstallments, discountInput, setDiscountInput,
   subtotal, discountAmount, cartTotal, saleTotal, submitting, onFinalize,
   installmentFeeRate = DEFAULT_INSTALLMENT_FEE_RATE,
   receivedAmountInput, setReceivedAmountInput, changeAmount, insufficientCash,
@@ -60,7 +61,7 @@ export default function CartPanel({
                 />
                 <button title="Aumentar quantidade" onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</button>
               </div>
-              <button className="adm-btn-delete" title="Remover item" onClick={() => removeFromCart(item.id)}>🗑️</button>
+              <button className="adm-btn-delete" title="Remover item" onClick={() => removeFromCart(item.id)}>✕</button>
             </div>
           ))}
         </div>
@@ -255,40 +256,13 @@ export default function CartPanel({
       )}
 
       <div className="pdv-discount-row">
-        <div className="pdv-discount-mode">
-          <button
-            className={`pdv-discount-mode-btn ${discountMode === "amount" ? "active" : ""}`}
-            title="Desconto em reais"
-            onClick={() => setDiscountMode("amount")}
-          >
-            R$
-          </button>
-          <button
-            className={`pdv-discount-mode-btn ${discountMode === "percent" ? "active" : ""}`}
-            title="Desconto em porcentagem"
-            onClick={() => setDiscountMode("percent")}
-          >
-            %
-          </button>
-        </div>
-        {discountMode === "amount" ? (
-          <MoneyInput
-            className="pdv-discount-input"
-            placeholder="Desconto"
-            value={discountInput}
-            onChange={(e) => setDiscountInput(e.target.value)}
-          />
-        ) : (
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            className="pdv-discount-input"
-            placeholder="Desconto (%)"
-            value={discountInput}
-            onChange={(e) => setDiscountInput(e.target.value)}
-          />
-        )}
+        <PercentInput
+          className="pdv-discount-input"
+          placeholder="Desconto (%)"
+          aria-label="Desconto (%)"
+          value={discountInput}
+          onChange={(e) => setDiscountInput(e.target.value)}
+        />
       </div>
 
       <div className="pdv-cart-summary">
@@ -323,7 +297,7 @@ export default function CartPanel({
           missingDeliveryAddress
         }
       >
-        {submitting ? "Registrando..." : "✅ Finalizar venda"}
+        {submitting ? "Registrando..." : "Finalizar venda"}
       </button>
     </div>
   );

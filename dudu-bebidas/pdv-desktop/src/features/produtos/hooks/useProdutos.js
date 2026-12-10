@@ -12,6 +12,7 @@ import {
 import { useProductImageSearch } from "./useProductImageSearch";
 import { useLiveProducts } from "../../../shared/hooks/useLiveProducts";
 import { findSimilarProducts, normalizeProductName } from "../utils/productNameMatch";
+import { matchesProductSearch } from "../utils/productSearch";
 
 // Concentra todo o estado/lógica da view "Produtos": listagem, filtros, o
 // modal de criar/editar (incluindo a busca/upload de imagem do produto) e
@@ -57,7 +58,7 @@ export function useProdutos(onProductsChanged) {
   );
 
   const filteredProducts = products.filter((p) => {
-    const matchSearch = p.name.toLowerCase().includes(productSearch.toLowerCase());
+    const matchSearch = matchesProductSearch(p, productSearch);
     const matchCategory = productCategory === "todos" || p.category === productCategory;
     return matchSearch && matchCategory;
   });

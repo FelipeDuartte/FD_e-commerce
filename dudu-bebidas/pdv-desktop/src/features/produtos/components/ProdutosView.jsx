@@ -87,7 +87,7 @@ export default function ProdutosView({ produtos, categories }) {
       <div className="adm-product-filters">
         <input
           className="adm-product-search"
-          placeholder="🔍 Buscar produto..."
+          placeholder="🔍 Buscar por nome ou código de barras..."
           value={productSearch}
           onChange={(e) => setProductSearch(e.target.value)}
         />

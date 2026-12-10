@@ -64,7 +64,6 @@ describe("useCart (PDV)", () => {
     act(() => cart.current.addToCart(product({ id: "a", old_price: 5.9, stock: 9 })));
     act(() => cart.current.addToCart(product({ id: "b", old_price: 7.2, stock: 9 })));
     act(() => {
-      cart.current.setDiscountMode("percent");
       cart.current.setDiscountInput("15");
     });
     expect(cart.current.subtotal).toBe(13.1);

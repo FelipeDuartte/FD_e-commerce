@@ -81,6 +81,15 @@ describe("EditSaleModal", () => {
     expect(onConfirm.mock.calls[0][0]).toMatchObject({ payments: [{ method: "credit_card" }], installments: 3 });
   });
 
+  it("pagamento: um botão só, que alterna entre uma forma e dividido", () => {
+    render(<EditSaleModal sale={SALE} products={PRODUCTS} onConfirm={vi.fn()} onDismiss={() => {}} />);
+    expect(screen.queryByText("← Pagamento único")).toBeNull();
+    fireEvent.click(screen.getByText("🔀 Dividido"));
+    expect(screen.queryByText("🔀 Dividido")).toBeNull();
+    fireEvent.click(screen.getByText("← Pagamento único"));
+    expect(screen.getByText("🔀 Dividido")).toBeTruthy();
+  });
+
   it("dividido: partes acompanham o total novo até o operador mexer", async () => {
     const onConfirm = vi.fn().mockResolvedValue();
     const sale = { ...SALE, paymentMethod: "misto", payments: [{ method: "cash", amount: 8 }, { method: "pix", amount: 4 }] };

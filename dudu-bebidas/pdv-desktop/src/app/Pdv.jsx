@@ -235,8 +235,6 @@ export default function Pdv({ theme, onToggleTheme }) {
                 installments={sale.installments}
                 setInstallments={sale.setInstallments}
                 installmentFeeRate={installmentFeeRate}
-                discountMode={cart.discountMode}
-                setDiscountMode={cart.setDiscountMode}
                 discountInput={cart.discountInput}
                 setDiscountInput={cart.setDiscountInput}
                 subtotal={cart.subtotal}

@@ -274,20 +274,14 @@ export default function EditSaleModal({ sale, products = [], installmentFeeRate,
 
         <section className="pdv-edit-sale-section">
           <h3>Pagamento</h3>
-          <div className="pdv-delivery-toggle-row">
+          <div className="pdv-delivery-toggle-row pdv-pay-mode-row">
+            {/* Um botão só: mostra o modo pra onde vai trocar. */}
             <button
               type="button"
-              className={`pdv-delivery-toggle-btn ${!split ? "active" : ""}`}
-              onClick={() => { touchPayment(); setSplit(false); }}
+              className="pdv-delivery-toggle-btn"
+              onClick={() => { touchPayment(); setSplit(!split); }}
             >
-              Uma forma
-            </button>
-            <button
-              type="button"
-              className={`pdv-delivery-toggle-btn ${split ? "active" : ""}`}
-              onClick={() => { touchPayment(); setSplit(true); }}
-            >
-              🔀 Dividido
+              {split ? "← Pagamento único" : "🔀 Dividido"}
             </button>
           </div>
 
