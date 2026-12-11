@@ -58,7 +58,7 @@ export async function fetchSalesForReports() {
     table: "orders",
     columns:
       "id, total, discount_amount, card_fee_amount, payment_method, channel, created_at, address, on_the_way_at, courier_name, " +
-      "order_items(product_id, name, quantity, price, returned_quantity), order_payments(method, amount)",
+      "order_items(product_id, name, quantity, price), order_payments(method, amount)",
     // Só pedido concluído — em aberto ainda não virou venda, e
     // rejeitado/cancelado nunca vira.
     apply: (q) => q.gte("created_at", cutoff).eq("status", "delivered").order("created_at", { ascending: true }),

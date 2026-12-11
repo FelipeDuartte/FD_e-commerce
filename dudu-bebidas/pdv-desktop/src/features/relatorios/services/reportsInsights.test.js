@@ -90,16 +90,12 @@ describe("aggregateCashResult — bonificação nos dois preços", () => {
   });
 });
 
-describe("item devolvido (fiado) sai da venda", () => {
+describe("devolução de fiado já pago (virou crédito) continua sendo venda", () => {
   const orders = [{ id: "o1", created_at: "2026-12-01T10:00:00Z", discount_amount: 0, channel: "balcao" }];
-  const items = [
-    { order_id: "o1", product_id: "a", name: "A", price: 10, quantity: 3, returned_quantity: 1 },
-    { order_id: "o1", product_id: "b", name: "B", price: 5, quantity: 2, returned_quantity: 2 },
-  ];
+  const items = [{ order_id: "o1", product_id: "a", name: "A", price: 10, quantity: 3, returned_quantity: 1 }];
 
-  it("margem conta só o que ficou com o cliente", () => {
+  it("o cliente pagou e leva pelo crédito: a margem conta a quantidade toda", () => {
     const lines = buildSaleLines(orders, items, () => 6);
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatchObject({ productId: "a", quantity: 2, revenue: 20, cost: 12 });
+    expect(lines[0]).toMatchObject({ productId: "a", quantity: 3, revenue: 30, cost: 18 });
   });
 });

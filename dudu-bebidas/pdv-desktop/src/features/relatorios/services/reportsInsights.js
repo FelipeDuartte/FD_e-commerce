@@ -76,14 +76,15 @@ export function buildSaleLines(orders, items, costAt) {
   for (const [orderId, orderItems] of itemsByOrder) {
     const order = ordersById.get(orderId);
     if (!order) continue;
-    // Item devolvido (fiado) sai da venda: o total do pedido já caiu pelo
-    // preço cheio dele, então conta só o que ficou com o cliente.
-    const keptQty = (i) => Math.max(0, (i.quantity ?? 0) - (i.returned_quantity ?? 0));
-    const gross = orderItems.reduce((s, i) => s + Number(i.price ?? 0) * keptQty(i), 0);
+    // Devolução de fiado (return_fiado_item, 0044): se o cliente ainda devia,
+    // o item já sai do pedido (quantity diminui) — não aparece aqui. Se já
+    // tinha pago, vira crédito do mesmo produto e o produto sai depois pela
+    // retirada do crédito: continua sendo venda (returned_quantity não desconta).
+    const gross = orderItems.reduce((s, i) => s + Number(i.price ?? 0) * (i.quantity ?? 0), 0);
     const discountRatio = gross > 0 ? Math.min(Number(order.discount_amount ?? 0) / gross, 1) : 0;
 
     for (const i of orderItems) {
-      const quantity = keptQty(i);
+      const quantity = i.quantity ?? 0;
       if (quantity <= 0) continue;
       const revenue = Number(i.price ?? 0) * quantity * (1 - discountRatio);
       const unitCost = i.product_id ? costAt(i.product_id, order.created_at) : null;

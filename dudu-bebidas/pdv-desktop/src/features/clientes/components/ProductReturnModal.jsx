@@ -47,10 +47,7 @@ export default function ProductReturnModal({ customer, onConfirm, onDismiss }) {
       <div className="adm-modal-overlay" onClick={() => !saving && onDismiss()} />
       <div className="adm-modal pdv-credit-modal" role="dialog" aria-modal="true">
         <h2 className="adm-store-section-title">Registrar devolução — {customer.name}</h2>
-        <p className="adm-store-section-desc">
-          Pra produto comprado e já pago fora de um pedido em aberto. Devolução de item de pedido em aberto
-          é pelo botão ↩️ no próprio pedido.
-        </p>
+        <p className="adm-store-section-desc">Produto já pago, fora de pedido em aberto.</p>
 
         {error && <div className="adm-modal-error">⚠️ {error}</div>}
 
