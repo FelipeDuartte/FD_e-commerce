@@ -7,9 +7,8 @@ import {
   fetchPaidBillsForReports,
 } from "../services/reportsFetch";
 import {
-  aggregateMonthly,
+  aggregateRevenueSeries,
   aggregateTopCustomers,
-  aggregateTopProducts,
   aggregatePaymentBreakdown,
   aggregateChannelSplit,
   filterByPeriod,
@@ -113,13 +112,12 @@ export function useRelatorios() {
 
     return {
       summary: summariseOrders(revenueRows),
-      monthly: aggregateMonthly(revenueRows),
+      revenueSeries: aggregateRevenueSeries(revenueRows, period),
       paymentBreakdown: aggregatePaymentBreakdown(revenueRows, payments),
       channelSplit: aggregateChannelSplit(revenueRows),
       cardFees: sales.reduce((s, o) => s + Number(o.card_fee_amount ?? 0), 0),
       discounts: sales.reduce((s, o) => s + Number(o.discount_amount ?? 0), 0),
       peak: aggregatePeakHours(sales),
-      topProducts: aggregateTopProducts(items),
       byCategory: aggregateByCategory(lines, raw.products),
       abc: aggregateAbc(lines, raw.products),
       packVsUnit: aggregatePackVsUnit(lines, raw.products),

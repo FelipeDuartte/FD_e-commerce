@@ -1,7 +1,12 @@
 import { formatBRL } from "../../../shared/utils/format";
 
-export default function RevenueChart({ monthly }) {
-  if (!monthly?.length) return null;
+// Barras de faturamento — uma por dia ou por mês (aggregateRevenueSeries).
+// Passar o mouse mostra o valor da barra; com muitas barras (30 dias), só
+// parte dos rótulos aparece embaixo pra não embolar.
+export default function RevenueChart({ buckets }) {
+  if (!buckets?.length) return null;
+  const monthly = buckets;
+  const labelEvery = Math.ceil(monthly.length / 12);
 
   const W = 700;
   const H = 160;
@@ -23,7 +28,7 @@ export default function RevenueChart({ monthly }) {
     <svg
       viewBox={`0 0 ${W} ${H}`}
       className="rpt-chart-svg"
-      aria-label="Gráfico de faturamento mensal"
+      aria-label="Gráfico de faturamento"
       role="img"
     >
       {/* Grid lines */}
@@ -50,6 +55,7 @@ export default function RevenueChart({ monthly }) {
 
         return (
           <g key={m.key} className="rpt-bar-group">
+            <title>{`${m.label} · ${formatBRL(m.revenue)} · ${m.count} venda${m.count !== 1 ? "s" : ""}`}</title>
             {/* Background bar */}
             <rect
               x={x}
@@ -69,13 +75,13 @@ export default function RevenueChart({ monthly }) {
               rx={4}
             />
             {/* X label */}
-            <text
+            {(monthly.length - 1 - i) % labelEvery === 0 && <text
               x={x + barW / 2}
               y={H - PAD.bottom + 14}
               className="rpt-chart-tick-x"
             >
               {m.label}
-            </text>
+            </text>}
           </g>
         );
       })}

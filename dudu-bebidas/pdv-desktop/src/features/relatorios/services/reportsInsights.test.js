@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aggregateCashResult, buildCostResolver, buildSaleLines } from "./reportsInsights";
-import { aggregateTopProducts, periodCutoff } from "./reportsAggregate";
+import { periodCutoff } from "./reportsAggregate";
 
 const today = new Date().toISOString().slice(0, 10);
 const bill = (category, amount) => ({ category, amount, amount_paid: amount, paid_at: today });
@@ -101,8 +101,5 @@ describe("item devolvido (fiado) sai da venda", () => {
     const lines = buildSaleLines(orders, items, () => 6);
     expect(lines).toHaveLength(1);
     expect(lines[0]).toMatchObject({ productId: "a", quantity: 2, revenue: 20, cost: 12 });
-  });
-  it("mais vendidos também", () => {
-    expect(aggregateTopProducts(items)).toEqual([{ name: "A", quantity: 2, revenue: 20 }]);
   });
 });

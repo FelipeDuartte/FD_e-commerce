@@ -2,51 +2,59 @@ import { formatBRL } from "../../../../shared/utils/format";
 import RevenueChart from "../RevenueChart";
 import PaymentBreakdownCard from "../PaymentBreakdownCard";
 import PeakHeatmap from "../PeakHeatmap";
+import CashResult from "../CashResult";
 import { Section, SummaryGrid, NoData } from "../ReportBits";
 
 export default function OverviewTab({ data, channel }) {
-  const { summary, monthly, paymentBreakdown, channelSplit, cardFees, discounts, peak } = data;
+  const { summary, revenueSeries, paymentBreakdown, channelSplit, cardFees, discounts, peak, cash } = data;
+  const salesLabel = { balcao: "Vendas", online: "Pedidos" }[channel] ?? "Vendas e pedidos";
 
   return (
     <>
       <SummaryGrid
         cards={[
-          { icon: "💰", value: formatBRL(summary.totalRevenue), label: "Faturamento recebido" },
-          { icon: "🧾", value: summary.totalOrders, label: { balcao: "Vendas", online: "Pedidos" }[channel] ?? "Vendas e pedidos" },
-          { icon: "🎯", value: formatBRL(summary.avgTicket), label: "Ticket médio" },
-          channel === "geral" && {
-            icon: "🧮",
-            value: formatBRL(channelSplit.balcao),
-            label: `Balcão · site ${formatBRL(channelSplit.online)}`,
+          {
+            icon: "💰",
+            value: formatBRL(summary.totalRevenue),
+            label: "Faturamento",
+            small:
+              channel === "geral"
+                ? `Balcão ${formatBRL(channelSplit.balcao)} · Site ${formatBRL(channelSplit.online)}`
+                : null,
           },
-          { icon: "🏷️", value: formatBRL(discounts), label: "Descontos dados" },
-          { icon: "💳", value: formatBRL(cardFees), label: "Taxa da maquininha", small: "cobrada do cliente no crédito" },
+          {
+            icon: "🏦",
+            value: formatBRL(cash.balance),
+            label: "Sobrou no caixa",
+            tone: cash.balance < 0 ? "bad" : null,
+            small: "loja inteira",
+          },
+          { icon: "🧾", value: summary.totalOrders, label: salesLabel },
+          { icon: "🎯", value: formatBRL(summary.avgTicket), label: "Ticket médio" },
         ]}
       />
 
-      <Section title="📈 Faturamento mensal">
-        {monthly.every((m) => m.revenue === 0) ? (
+      <p className="rpt-overview-extras">
+        <span>🏷️ Descontos dados <strong>{formatBRL(discounts)}</strong></span>
+        <span>💳 Taxa da maquininha <strong>{formatBRL(cardFees)}</strong></span>
+      </p>
+
+      <Section title={revenueSeries.granularity === "day" ? "📈 Faturamento por dia" : "📈 Faturamento por mês"}>
+        {revenueSeries.buckets.every((b) => b.revenue === 0) ? (
           <NoData>Nenhuma venda no período selecionado.</NoData>
         ) : (
           <div className="rpt-chart-wrap">
-            <RevenueChart monthly={monthly} />
-            <div className="rpt-chart-legend">
-              {monthly.map((m) => (
-                <div key={m.key} className="rpt-chart-legend-item">
-                  <span className="rpt-chart-legend-month">{m.label}</span>
-                  <span className="rpt-chart-legend-val">{formatBRL(m.revenue)}</span>
-                  <span className="rpt-chart-legend-count">
-                    {m.count} venda{m.count !== 1 ? "s" : ""}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <RevenueChart buckets={revenueSeries.buckets} />
           </div>
         )}
       </Section>
 
+      <Section title="🏦 Caixa do período · loja inteira">
+        <CashResult cash={cash} />
+      </Section>
+
       <div className="rpt-two-col">
-        <Section title="💳 Faturamento por forma de pagamento">
+        <Section title="💳 Por forma de pagamento">
           <PaymentBreakdownCard breakdown={paymentBreakdown} />
         </Section>
         <Section

@@ -9,58 +9,43 @@ export function netRevenue(order) {
   return (order.total ?? 0) - (order.card_fee_amount ?? 0);
 }
 
+const pad2 = (n) => String(n).padStart(2, "0");
+const dayKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const monthKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+
 /**
- * Aggregate flat order rows into a 12-month array.
- * Returns entries ordered oldest → newest, one per month.
+ * Faturamento do período em barras: por dia nos períodos curtos (dias ou
+ * "Este mês"), por mês nos longos. Uma barra por dia/mês do período, mesmo
+ * sem venda. count não conta recebimento de fiado (não é venda nova).
  */
-function buildMonthlyBuckets(orders, numMonths = 12) {
-  const buckets = {};
+export function aggregateRevenueSeries(rows, period, now = new Date()) {
+  const start = periodCutoff(period, now);
+  const daily = period.unit === "days" || period.amount === 1;
+  const keyOf = daily ? dayKey : monthKey;
+  const buckets = new Map();
 
-  for (let i = numMonths - 1; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(1);
-    d.setMonth(d.getMonth() - i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const label = d.toLocaleDateString("pt-BR", {
-      month: "short",
-      year: "2-digit",
+  const cursor = new Date(start.getFullYear(), start.getMonth(), daily ? start.getDate() : 1);
+  while (cursor <= now) {
+    buckets.set(keyOf(cursor), {
+      key: keyOf(cursor),
+      label: daily
+        ? `${pad2(cursor.getDate())}/${pad2(cursor.getMonth() + 1)}`
+        : cursor.toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }),
+      revenue: 0,
+      count: 0,
     });
-    buckets[key] = { key, label, revenue: 0, count: 0 };
+    if (daily) cursor.setDate(cursor.getDate() + 1);
+    else cursor.setMonth(cursor.getMonth() + 1);
   }
 
-  for (const order of orders) {
-    const d = new Date(order.created_at);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    if (key in buckets) {
-      buckets[key].revenue += netRevenue(order);
-      if (!order.isReceipt) buckets[key].count += 1;
-    }
+  for (const row of rows) {
+    const bucket = buckets.get(keyOf(new Date(row.created_at)));
+    if (!bucket) continue;
+    bucket.revenue += netRevenue(row);
+    if (!row.isReceipt) bucket.count += 1;
   }
 
-  return Object.values(buckets);
-}
-
-/** Returns the 12-month bucketed data from raw orders. */
-export function aggregateMonthly(orders) {
-  return buildMonthlyBuckets(orders, 12);
-}
-
-/** Returns top N products sorted by quantity sold. */
-export function aggregateTopProducts(items, limit = 10) {
-  const map = {};
-  for (const item of items) {
-    const name = item.name?.trim();
-    if (!name) continue;
-    // Devolvido (fiado) não conta como vendido.
-    const quantity = Math.max(0, (item.quantity ?? 0) - (item.returned_quantity ?? 0));
-    if (!map[name]) map[name] = { name, quantity: 0, revenue: 0 };
-    map[name].quantity += quantity;
-    map[name].revenue += (item.price ?? 0) * quantity;
-  }
-  return Object.values(map)
-    .filter((p) => p.quantity > 0)
-    .sort((a, b) => b.quantity - a.quantity)
-    .slice(0, limit);
+  return { granularity: daily ? "day" : "month", buckets: [...buckets.values()] };
 }
 
 /**

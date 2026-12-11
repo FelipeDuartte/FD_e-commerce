@@ -231,7 +231,17 @@ export function aggregateAbc(lines, products) {
   const map = new Map();
   for (const l of lines) {
     const key = l.productId ?? l.name;
-    if (!map.has(key)) map.set(key, { name: byId.get(l.productId)?.name ?? l.name, quantity: 0, revenue: 0 });
+    if (!map.has(key)) {
+      const product = byId.get(l.productId);
+      map.set(key, {
+        key,
+        productId: l.productId,
+        name: product?.name ?? l.name,
+        category: product?.category ?? "—",
+        quantity: 0,
+        revenue: 0,
+      });
+    }
     const r = map.get(key);
     r.quantity += l.quantity;
     r.revenue += l.revenue;
